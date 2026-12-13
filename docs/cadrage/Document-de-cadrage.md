@@ -112,10 +112,6 @@ Votes : Q5 = 3, Q6 = 3, Q7 = 2, Q1 = 1. Questions retenues : 5, 6, 7 (fusionnée
 
 <img src="images/etape1-questions.jpg" alt="Les 10 questions et le vote" width="500">
 
-_La question 10 ne figure pas sur le scan :_
-
-10) Comment pourrait-on aider les développeurs d'IA à choisir, pour une même tâche, le modèle qui consomme le moins d'énergie ?
-
 ### Étape 2 : brainstorming (10 idées)
 
 | # | Idée | Tâche |
