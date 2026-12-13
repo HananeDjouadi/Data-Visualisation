@@ -110,6 +110,10 @@ Votes : Q5 = 3, Q6 = 3, Q7 = 2, Q1 = 1. Questions retenues : 5, 6, 7 (fusionnée
 
 <img src="images/etape1-questions.jpg" alt="Les 10 questions et le vote" width="500">
 
+_La question 10 ne figure pas sur le scan :_
+
+10) Comment pourrait-on aider les développeurs d'IA à choisir, pour une même tâche, le modèle qui consomme le moins d'énergie ?
+
 ### Étape 2 : brainstorming (10 idées)
 
 | # | Idée | Tâche |
@@ -128,6 +132,10 @@ Votes : Q5 = 3, Q6 = 3, Q7 = 2, Q1 = 1. Questions retenues : 5, 6, 7 (fusionnée
 <img src="images/idee-01-calcul-ia.jpg" alt="Idée 1 – Nuage de points en échelle log" width="240"> <img src="images/idee-02-scenarios.jpg" alt="Idée 2 – Scénarios 2020-2035" width="240"> <img src="images/idee-03-desaccord.jpg" alt="Idée 3 – Personne n'est d'accord" width="240"> <img src="images/idee-04-pays.jpg" alt="Idée 4 – Comparaison entre pays" width="240"> <img src="images/idee-05-irlande.jpg" alt="Idée 5 – Irlande 2015-2025" width="240">
 
 <img src="images/idee-06-carte-france.jpg" alt="Idée 6 – Carte de France des data centers" width="240"> <img src="images/idee-07-port-marseille.jpg" alt="Idée 7 – Zoom sur le port de Marseille" width="240"> <img src="images/idee-08-tuyau.jpg" alt="Idée 8 – Le tuyau du poste électrique" width="240"> <img src="images/idee-09-barres-mw.jpg" alt="Idée 9 – Barres en MW" width="240"> <img src="images/idee-10-double-frise.jpg" alt="Idée 10 – Double frise" width="240">
+
+_Remarque sur l'idée 6 : le croquis indique « taille = MW », mais la taille des points ne représentera pas les MW (donnée non disponible : la carte uMap ne donne pas la puissance par site). La maquette B utilise donc des points de taille fixe._
+
+_Remarque sur l'idée 9 : la valeur « 1 ferry = 2,5 MW » du croquis n'est pas sourcée ; elle a été retirée de la maquette C._
 
 ### Étape 3 : Crazy 8s
 
@@ -163,8 +171,9 @@ La carte de France (idée 6) a été déclinée en 3 × 8 variantes : représent
 
 - **Plan du port** : les data centers MRS1 à MRS5 et les quais où accostent paquebots et ferries, reliés au même poste électrique.
 - **Jauge** (idée 8) : la capacité du port (ligne rouge) remplie par les usages (data centers, croisières, ferries). Quand la barre dépasse la ligne, il n'y a plus de place pour électrifier les quais.
-- **Barres en MW** (idée 9) : MRS5 (22 MW) face à un paquebot (16 MW) et un ferry (2,5 MW).
+- **Barres en MW** (idée 9) : MRS5 (22 MW) face à un paquebot (16 MW) et à trois paquebots branchés en même temps (3 × 16 = 48 MW).
 - **Eau** : consommation d'eau estimée de MRS5 (Data Center Bombs), traduite en piscines olympiques.
+- **Valeurs** : MRS5 (22 MW), paquebot (16 MW) et capacité du port (68 → 108 → 150 MW) viennent des sources listées en partie 3. Les valeurs « data centers 45 MW » et « ferries 15 MW » de la jauge sont **inventées pour l'exemple** (marquées d'un astérisque) ; elles seront remplacées par des valeurs sourcées ou retirées.
 - **Interactions** : curseur de capacité 68 → 108 → 150 MW ; cocher / décocher un usage ; survol d'un bâtiment ou d'une barre → détails et source.
 
 Les idées 1 (calcul des modèles d'IA) et 5 (Irlande) pourront servir d'introduction au récit ; l'idée 10 (double frise) pourra compléter la maquette C si le temps le permet.
