@@ -1,7 +1,7 @@
 # Document de cadrage — L'essor de l'IA face à la crise énergétique des data centers
 
 **Sujet :** L'essor de l'intelligence artificielle face à la saturation du cloud et à la crise énergétique des data centers
-**Groupe :** Leticia Ghilas · Hanane Djouadi · Aldjia Yenek — M2, Visualisation interactive de données, Université Lyon 1
+**Groupe :** Leticia Ghilas · Hanane Djouadi · Aldjia Yennek — M2, Visualisation interactive de données, Université Lyon 1
 
 ---
 
