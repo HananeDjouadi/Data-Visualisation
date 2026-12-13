@@ -81,21 +81,16 @@ Chaque membre a analysé une visualisation existante (données, encodage, intera
 ## 6. Organisation du groupe
 
 - **Communication :**
-  - groupe WhatsApp pour les échanges rapides et l'organisation ;
-  - **issues GitHub** pour suivre les tâches (une issue par visualisation ou par jeu de données, assignée à un membre) et un tableau **GitHub Projects** (À faire / En cours / Terminé) ;
-  - le **Wiki** du dépôt pour la documentation (document de cadrage, sources, choix de conception) ;
-  - un dossier partagé (Google Drive) pour les esquisses papier et les rapports PDF sources.
-- **Sessions de travail hors séances** (jusqu'à la soutenance) :
-  - une séance commune par semaine, le **mercredi de 14h à 17h** (BU ou en visio), pour avancer ensemble sur le code et la conception ;
-  - un **point de 15 minutes en visio le dimanche soir** pour faire le bilan de la semaine et répartir les issues ;
-  - une séance supplémentaire la semaine précédant la soutenance pour l'intégration finale et la répétition de la présentation.
-- **Règles de travail :** chacun travaille sur une branche, puis ouvre une *pull request* relue par un autre membre avant la fusion dans `main`.
+  - un serveur **Discord** pour les échanges, le partage de fichiers et les appels quand on ne peut pas se voir ;
+  - le **Wiki** du dépôt pour la documentation (document de cadrage, veille, cahier d'avancement).
+- **Sessions de travail hors séances** (jusqu'à la soutenance) : nous travaillons ensemble **à la BU**, sur le même ordinateur, plusieurs fois par semaine, en plus des séances de cours. Une séance supplémentaire est prévue la semaine avant la soutenance pour finaliser le site et répéter la présentation.
+- **Méthode de travail :** comme nous travaillons côte à côte, le code est écrit en local et poussé sur GitHub à la fin de chaque séance.
 - **Répartition des rôles** (non exclusive, chacun code et conçoit) :
 
 | Membre | Rôle principal |
 |---|---|
 | Leticia Ghilas | Nettoyage et fusion des données (uMap, RTE, Data Center Bombs) ; développement D3 de la maquette A (scénarios) |
-| Hanane Djouadi | Développement D3 des cartes (maquette B, carte de France) ; gestion du dépôt et de GitHub Pages |
+| Hanane Djouadi | Développement D3 des cartes (maquette B, carte de France) ; mise en ligne sur GitHub Pages |
 | Aldjia Yenek | Design et développement D3 de la maquette C (port de Marseille) ; documentation du Wiki |
 
 ---
