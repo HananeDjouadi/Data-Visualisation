@@ -21,11 +21,13 @@ Les modèles d'IA demandent de plus en plus de calcul, et ce calcul tourne dans 
 
 **Les 3 tâches :**
 
-| # | Tâche | Pourquoi elle est pertinente |
-|---|---|---|
-| T1 | **Comparer** les scénarios de consommation des data centers en France d'ici 2035 et **mesurer l'écart** entre les sources | Un décideur doit savoir que l'avenir est incertain avant de planifier le réseau ; l'écart entre sources est lui-même une information |
-| T2 | **Identifier les régions** où se concentrent les data centers existants, les projets et les oppositions locales | Passer des chiffres nationaux aux lieux concrets ; c'est la tâche pour laquelle nous avons le plus de données |
-| T3 | À Marseille, **comparer la puissance d'un data center** (MRS5 : 22 MW) **à la capacité électrique du port** et aux besoins des paquebots (16 MW chacun), et **situer sa consommation d'eau estimée** | C'est le cœur du conflit d'usage : le problème n'est pas de produire l'électricité, mais de l'acheminer localement |
+| # | Tâche | Pourquoi elle est pertinente | Maquette |
+|---|---|---|---|
+| T1 | **Comparer** les scénarios de consommation des data centers en France d'ici 2035 et **mesurer l'écart** entre les sources | Un décideur doit savoir que l'avenir est incertain avant de planifier le réseau ; l'écart entre sources est lui-même une information | [Maquette A](images/maquette-A-scenarios.svg) |
+| T2 | **Identifier les régions** où se concentrent les data centers existants, les projets et les oppositions locales | Passer des chiffres nationaux aux lieux concrets ; c'est la tâche pour laquelle nous avons le plus de données | [Maquette B](images/maquette-B-carte-france.svg) |
+| T3 | À Marseille, **comparer la puissance d'un data center** (MRS5 : 22 MW) **à la capacité électrique du port** et aux besoins des paquebots (16 MW chacun), et **situer sa consommation d'eau estimée** | C'est le cœur du conflit d'usage : le problème n'est pas de produire l'électricité, mais de l'acheminer localement | [Maquette C](images/maquette-C-port-marseille.svg) |
+
+**Fichiers :** les 3 maquettes sont détaillées en [partie 7](#7-esquisses-initiales). Esquisses papier d'origine (PDF) : [questions et idées 1 à 7](esquisses/questions-et-idees-1-7.pdf) · [idées 5, 6 et 7](esquisses/idees-5-6-7.pdf) · [idées 8 à 10 et Crazy 8s](esquisses/idees-8-10-et-crazy8.pdf).
 
 Les tâches suivent un entonnoir : **national (T1) → régional (T2) → local (T3)**.
 
