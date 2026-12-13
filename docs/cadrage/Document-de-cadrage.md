@@ -85,6 +85,11 @@ Chaque membre a analysé une visualisation existante (données, encodage, intera
 - **Communication :**
   - un serveur **Discord** pour les échanges, le partage de fichiers et les appels quand on ne peut pas se voir ;
   - le **Wiki** du dépôt pour la documentation (document de cadrage, veille, cahier d'avancement).
+
+  <img src="images/discord-groupe.jpg" alt="Serveur Discord du groupe : salons Data Viz (cadrage-et-peer-review, dataset, deadline, rapport, travail_individuel)" width="650">
+
+  _Notre serveur Discord : un salon par sujet (cadrage et peer-review, données, échéances, rapport, travail individuel), ici le partage des esquisses._
+
 - **Sessions de travail hors séances** (jusqu'à la soutenance) : nous travaillons ensemble **à la BU**, sur le même ordinateur, plusieurs fois par semaine, en plus des séances de cours. Une séance supplémentaire est prévue la semaine avant la soutenance pour finaliser le site et répéter la présentation.
 - **Méthode de travail :** comme nous travaillons côte à côte, le code est écrit en local et poussé sur GitHub à la fin de chaque séance.
 - **Répartition des rôles** (non exclusive, chacun code et conçoit) :
