@@ -1,0 +1,18 @@
+source,scenario,annee,twh,type,reference,url
+RTE,Décarbonation rapide,2030,15,scenario,figure 2.10 p. 28 (valeur lue sur la figure),https://assets.rte-france.com/prod/public/2025-12/2025-12-23-bilan-previsionnel-2025-consommation.pdf
+RTE,Décarbonation rapide,2035,32,scenario,section 2.5.3 p. 28,https://assets.rte-france.com/prod/public/2025-12/2025-12-23-bilan-previsionnel-2025-consommation.pdf
+RTE,Décarbonation lente,2030,10,scenario,figure 2.10 p. 28 (valeur lue sur la figure),https://assets.rte-france.com/prod/public/2025-12/2025-12-23-bilan-previsionnel-2025-consommation.pdf
+RTE,Décarbonation lente,2035,21,scenario,section 2.5.3 p. 28,https://assets.rte-france.com/prod/public/2025-12/2025-12-23-bilan-previsionnel-2025-consommation.pdf
+ADEME,Tendanciel,2030,20.75,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Tendanciel,2035,36.73,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Génération frugale,2030,14.87,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Génération frugale,2035,11.58,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Coopérations territoriales,2030,17.10,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Coopérations territoriales,2035,17.54,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Technologies vertes,2030,19.34,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Technologies vertes,2035,32.14,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Pari réparateur,2030,19.28,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+ADEME,Pari réparateur,2035,33.04,scenario,tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
+Shift Project,Tendanciel bas,2035,43,scenario,tableau 1,https://theshiftproject.org/app/uploads/2026/11/Note-DC-France-2026.pdf
+Shift Project,Tendanciel haut,2035,76,scenario,tableau 1,https://theshiftproject.org/app/uploads/2026/11/Note-DC-France-2026.pdf
+Shift Project,Aligné sur la cible climatique,2035,26,scenario,tableau 1,https://theshiftproject.org/app/uploads/2026/11/Note-DC-France-2026.pdf
