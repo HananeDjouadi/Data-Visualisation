@@ -26,3 +26,22 @@ h2 { font-size: 1.15rem; margin: 0 0 2px; }
   max-width: 280px;
 }
 #infobulle .petit { color: #666; font-size: 12px; }
+
+/* interactions */
+[data-source] { transition: opacity 0.3s; }
+.efface { opacity: 0.12; }                 /* source non choisie */
+.masque { display: none; }                 /* source décochée */
+.ligne-source { cursor: pointer; }
+.ligne-source:hover .nom-source { text-decoration: underline; }
+.ligne-source.choisie .nom-source { font-weight: 700; }
+#message { margin-top: 16px; min-height: 1.5em; }
+
+#boutons-sources { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+#boutons-sources button {
+  display: flex; align-items: center; gap: 8px;
+  font: inherit; padding: 5px 16px; border-radius: 999px;
+  border: 2px solid var(--couleur); background: white; cursor: pointer;
+}
+#boutons-sources button .pastille { width: 12px; height: 12px; border-radius: 50%; background: var(--couleur); }
+#boutons-sources button[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
+#boutons-sources button[aria-pressed="false"] .pastille { background: white; border: 2px solid var(--couleur); }

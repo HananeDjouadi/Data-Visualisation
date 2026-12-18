@@ -30,7 +30,8 @@ Promise.all([
   d3.csv("data/scenarios.csv", d3.autoType)
 ]).then(([estimations, passe, futur]) => {
   dessinerGauche(estimations);
-  dessinerDroite(estimations, passe, futur);
+  const majZone = dessinerDroite(estimations, passe, futur);
+  creerInteractions(estimations, futur, majZone);
 });
 
 
@@ -76,7 +77,15 @@ function dessinerGauche(estimations) {
     .selectAll("g")
     .data(estimations)
     .join("g")
+      .attr("class", "ligne-source")
+      .attr("data-source", d => d.source)   // sert à retrouver tous les éléments d'une source
       .attr("transform", d => `translate(0,${y(d.source) + y.bandwidth() / 2})`);
+
+  // une zone transparente sur toute la ligne, pour pouvoir cliquer n'importe où
+  lignes.append("rect")
+    .attr("x", 0).attr("width", largeur)
+    .attr("y", -y.step() / 2).attr("height", y.step())
+    .attr("fill", "transparent");
 
   lignes.append("text")
     .attr("class", "nom-source")
@@ -191,29 +200,18 @@ function dessinerDroite(estimations, passe, futur) {
     .attr("font-size", 12).attr("fill", "#666")
     .text("aujourd'hui");
 
-  // 5. La zone d'incertitude : entre le scénario le plus bas et le plus haut, année par année
-  const tousLesPoints = scenarios.flatMap(s => s.points);
-  const zone = d3.rollups(tousLesPoints, v => ({
-      bas: d3.min(v, d => d.twh),
-      haut: d3.max(v, d => d.twh)
-    }), d => d.annee)
-    .map(([annee, v]) => ({ annee, ...v }))
-    .sort((a, b) => a.annee - b.annee);
-
-  svg.append("path")
-    .datum(zone)
+  // 5. La zone d'incertitude : entre le scénario le plus bas et le plus haut, année par année.
+  //    Elle est recalculée quand on masque une source (fonction majZone, plus bas).
+  const cheminZone = svg.append("path")
     .attr("fill", "#dfe6f5")
-    .attr("fill-opacity", 0.7)
-    .attr("d", d3.area()
-      .x(d => x(d.annee))
-      .y0(d => y(d.bas))
-      .y1(d => y(d.haut)));
+    .attr("fill-opacity", 0.7);
 
   // 6. La consommation mesurée : trait plein noir
   const ligne = d3.line().x(d => x(d.annee)).y(d => y(d.twh));
 
   svg.append("path")
     .datum(mesure)
+    .attr("data-source", "SDES")
     .attr("fill", "none")
     .attr("stroke", "#222")
     .attr("stroke-width", 3)
@@ -225,6 +223,7 @@ function dessinerDroite(estimations, passe, futur) {
     .data(scenarios.filter(s => s.points.length > 1))
     .join("path")
       .attr("class", "scenario")
+      .attr("data-source", s => s.source)
       .attr("fill", "none")
       .attr("stroke", s => couleurs[s.source])
       .attr("stroke-width", 2.5)
@@ -236,6 +235,7 @@ function dessinerDroite(estimations, passe, futur) {
     .selectAll("circle")
     .data(futur)
     .join("circle")
+      .attr("data-source", d => d.source)
       .attr("cx", d => x(d.annee))
       .attr("cy", d => y(d.twh))
       .attr("r", 5)
@@ -257,6 +257,7 @@ function dessinerDroite(estimations, passe, futur) {
     .selectAll("text")
     .data(finParSource)
     .join("text")
+      .attr("data-source", ([source]) => source)
       .attr("x", x(2035) + 10)
       .attr("y", ([, twh]) => y(twh))
       .attr("dy", "0.35em")
@@ -266,17 +267,101 @@ function dessinerDroite(estimations, passe, futur) {
       .text(([source]) => source);
 
   // 9. L'écart en 2035 : accolade rouge entre le scénario le plus bas et le plus haut
-  const fin = zone.at(-1);
-  const xAccolade = x(2035) - 16;   // juste à gauche des points de 2035
-  svg.append("path")
-    .attr("d", `M${xAccolade + 6},${y(fin.haut)} H${xAccolade} V${y(fin.bas)} H${xAccolade + 6}`)
+  const accolade = svg.append("path")
     .attr("fill", "none").attr("stroke", "#c0392b").attr("stroke-width", 2);
-
-  svg.append("text")
+  const texteEcart = svg.append("text")
     .attr("class", "ecart")
-    .attr("x", xAccolade - 6)
-    .attr("y", y((fin.haut + fin.bas) / 2) - 30)
     .attr("text-anchor", "end")
-    .attr("dy", "0.35em")
-    .text(`×${nombre(fin.haut / fin.bas)}`);
+    .attr("dy", "0.35em");
+
+  // 10. Recalculer la zone et l'écart avec les seules sources visibles
+  function majZone(visibles) {
+    const points = scenarios.filter(s => visibles.has(s.source)).flatMap(s => s.points);
+    const zone = d3.rollups(points, v => ({
+        bas: d3.min(v, d => d.twh),
+        haut: d3.max(v, d => d.twh)
+      }), d => d.annee)
+      .map(([annee, v]) => ({ annee, ...v }))
+      .sort((a, b) => a.annee - b.annee);
+
+    cheminZone.transition().duration(400).attr("d", d3.area()
+      .x(d => x(d.annee))
+      .y0(d => y(d.bas))
+      .y1(d => y(d.haut))(zone));
+
+    const fin = zone.find(d => d.annee === 2035);
+    const ecartVisible = fin !== undefined && fin.haut > fin.bas;   // il faut au moins 2 valeurs
+    const xAccolade = x(2035) - 16;   // juste à gauche des points de 2035
+
+    accolade.attr("display", ecartVisible ? null : "none");
+    texteEcart.attr("display", ecartVisible ? null : "none");
+    if (!ecartVisible) return;
+
+    accolade.transition().duration(400)
+      .attr("d", `M${xAccolade + 6},${y(fin.haut)} H${xAccolade} V${y(fin.bas)} H${xAccolade + 6}`);
+    texteEcart.transition().duration(400)
+      .attr("x", xAccolade - 6)
+      .attr("y", (y(fin.haut) + y(fin.bas)) / 2)
+      .text(`×${nombre(fin.haut / fin.bas)}`);
+  }
+
+  majZone(new Set(Object.keys(couleurs)));
+  return majZone;
+}
+
+
+// ---------- INTERACTIONS : boutons afficher / masquer et clic sur une source ----------
+function creerInteractions(estimations, futur, majZone) {
+  // l'état de la page : les sources affichées, et la source choisie (ou null)
+  const sourcesScenarios = [...new Set(futur.map(d => d.source))];   // RTE, ADEME, Shift Project
+  const visibles = new Set(sourcesScenarios);
+  let choisie = null;
+
+  // 1. Un bouton par source de scénarios
+  d3.select("#boutons-sources")
+    .selectAll("button")
+    .data(sourcesScenarios)
+    .join("button")
+      .attr("type", "button")
+      .attr("aria-pressed", "true")
+      .style("--couleur", d => couleurs[d])
+      .html(d => `<span class="pastille"></span>${d}`)
+      .on("click", function (evenement, source) {
+        if (visibles.has(source)) visibles.delete(source); else visibles.add(source);
+        d3.select(this).attr("aria-pressed", visibles.has(source));
+        mettreAJour();
+      });
+
+  // 2. Clic sur une source à gauche : on la met en avant ; un 2e clic annule
+  d3.selectAll("#panneau-gauche .ligne-source").on("click", (evenement, d) => {
+    choisie = (choisie === d.source) ? null : d.source;
+    mettreAJour();
+  });
+
+  // 3. Appliquer l'état à tous les éléments qui portent data-source
+  function mettreAJour() {
+    d3.selectAll("[data-source]").each(function () {
+      const source = this.dataset.source;
+      const element = d3.select(this);
+      const aBouton = sourcesScenarios.includes(source);
+      element.classed("masque", aBouton && !visibles.has(source));
+      element.classed("efface", choisie !== null && source !== choisie);
+    });
+    d3.selectAll("#panneau-gauche .ligne-source").classed("choisie", d => d.source === choisie);
+    // la zone et l'écart portent sur la source choisie si elle a des scénarios, sinon sur toutes les visibles
+    const pourLaZone = sourcesScenarios.includes(choisie) && visibles.has(choisie)
+      ? new Set([choisie])
+      : visibles;
+    majZone(pourLaZone);
+    d3.select("#message").text(texteMessage());
+  }
+
+  function texteMessage() {
+    if (choisie === null) return "Cliquez sur une source à gauche pour la mettre en avant à droite.";
+    if (choisie === "SDES") return "SDES : c'est la mesure officielle, la courbe noire. Il ne publie pas de scénario.";
+    if (!sourcesScenarios.includes(choisie)) return `${choisie} ne publie pas de scénario pour 2035.`;
+    if (!visibles.has(choisie)) return `Les scénarios ${choisie} sont masqués : réaffichez-les avec le bouton.`;
+    const n = futur.filter(d => d.source === choisie && d.annee === 2035).length;
+    return `${choisie} : ${n} scénario${n > 1 ? "s" : ""} pour 2035. Cliquez à nouveau pour tout réafficher.`;
+  }
 }
