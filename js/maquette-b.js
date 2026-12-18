@@ -58,6 +58,10 @@ const nomCourt = r => nomsCourts[r] ?? r;
 const svg = d3.select("#carte").append("svg")
   .attr("viewBox", [0, 0, largeur, hauteur]);
 
+// partagés entre la carte et les barres (remplis dans dessinerCarte)
+let projection, chemin, groupeCarte, regionsCarte;
+let regionChoisie = null;
+
 Promise.all([
   d3.json("data/regions.geojson"),
   d3.json("data/sites.geojson"),
@@ -76,10 +80,14 @@ Promise.all([
 
 // ---------- LA CARTE (étapes 1 et 2, rangées dans une fonction) ----------
 function dessinerCarte(regions, sitesCarte) {
-  const projection = d3.geoConicConformal().fitSize([largeur, hauteur], regions);
-  const chemin = d3.geoPath(projection);
+  regionsCarte = regions;
+  projection = d3.geoConicConformal().fitSize([largeur, hauteur], regions);
+  chemin = d3.geoPath(projection);
 
-  svg.append("g")
+  // tout ce qui doit zoomer va dans ce groupe
+    groupeCarte = svg.append("g");
+
+  groupeCarte.append("g")
     .selectAll("path")
     .data(regions.features)
     .join("path")
@@ -89,7 +97,7 @@ function dessinerCarte(regions, sitesCarte) {
   const ordre = { existant: 0, projet: 1, opposition: 2 };
   sitesCarte.sort((a, b) => ordre[familleAffichee(a)] - ordre[familleAffichee(b)]);
 
-  svg.append("g")
+  groupeCarte.append("g")
     .selectAll("circle")
     .data(sitesCarte.filter(s => familleAffichee(s) !== "opposition"))
     .join("circle")
@@ -104,7 +112,7 @@ function dessinerCarte(regions, sitesCarte) {
 
   const triangle = d3.symbol(d3.symbolTriangle, 60);
 
-  svg.append("g")
+  groupeCarte.append("g")
     .selectAll("path")
     .data(sitesCarte.filter(s => familleAffichee(s) === "opposition"))
     .join("path")
@@ -181,6 +189,14 @@ function dessinerBarres(parRegion) {
       .attr("data-region", d => d.region)   // servira au clic de l'étape 4
       .attr("transform", d => `translate(0,${y(d.region)})`);
 
+    lignes
+        .style("cursor", "pointer")
+        .on("click", (evenement, d) => {
+        // 1er clic : on zoome sur la région ; 2e clic sur la même : retour à la France
+        regionChoisie = (regionChoisie === d.region) ? null : d.region;
+        lignes.classed("choisie", r => r.region === regionChoisie);
+        zoomerSur(regionChoisie); });
+
   // le nom de la région
   lignes.append("text")
     .attr("x", marge.gauche - 8)
@@ -253,4 +269,32 @@ function dessinerFiltres() {
           return !visibles.has(this.dataset.famille);
         });
       });
+}
+
+// ---------- LE ZOOM SUR UNE RÉGION ----------
+function zoomerSur(nomRegion) {
+  let k = 1, tx = 0, ty = 0;   // sans région : pas de zoom
+
+  if (nomRegion !== null) {
+    const region = regionsCarte.features.find(f => f.properties.nom === nomRegion);
+    const [[x0, y0], [x1, y1]] = chemin.bounds(region);   // le rectangle qui entoure la région
+    k = 0.9 / Math.max((x1 - x0) / largeur, (y1 - y0) / hauteur);   // le zoom pour qu'elle remplisse 90 % du cadre
+    tx = largeur / 2 - k * (x0 + x1) / 2;   // puis on la centre
+    ty = hauteur / 2 - k * (y0 + y1) / 2;
+  }
+
+  const duree = 750;
+  groupeCarte.transition().duration(duree)
+    .attr("transform", `translate(${tx},${ty}) scale(${k})`);
+
+  // les points gardent la même taille à l'écran : on les rétrécit d'autant qu'on zoome
+  groupeCarte.selectAll("circle.site").transition().duration(duree)
+    .attr("r", 4 / k)
+    .attr("stroke-width", 0.8 / k);
+
+  groupeCarte.selectAll("path.site").transition().duration(duree)
+    .attr("transform", s => {
+      const [x, y] = projection(s.geometry.coordinates);
+      return `translate(${x},${y}) rotate(180) scale(${1 / k})`;
+    });
 }
