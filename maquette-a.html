@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Maquette A : combien consomment les data centers ?</title>
+  <link rel="stylesheet" href="css/maquette-a.css">
+</head>
+<body>
+  <h1>Combien consomment les data centers ?</h1>
+  <p class="sous-titre">Comparer les scénarios 2035 et mesurer l'écart entre les sources</p>
+
+  <div class="deux-panneaux">
+    <section>
+      <h2>Aujourd'hui : personne n'est d'accord</h2>
+      <p class="aide">Consommation des data centers en France en 2024, selon chaque source (TWh/an)</p>
+      <div id="panneau-gauche"></div>
+    </section>
+    <section>
+      <h2>Et demain ? Les scénarios 2035</h2>
+      <p class="aide">Trait plein = mesuré, pointillés = scénarios</p>
+      <div id="panneau-droite"></div>
+    </section>
+  </div>
+
+  <!-- l'infobulle, cachée tant qu'on ne survole rien -->
+  <div id="infobulle" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="js/maquette-a.js"></script>
+</body>
+</html>

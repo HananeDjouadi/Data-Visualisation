@@ -1,0 +1,5 @@
+source,valeur,min,max,perimetre,reference,url
+Arcep,2.7,,,"23 opérateurs de colocation, environ 160 centres",tableau 3 p. 26,https://www.arcep.fr/fileadmin/user_upload/observatoire/enquete-pns/edition-2026/enquete-annuelle-pour-un-numerique-soutenable_edition2026_mai2026.pdf
+SDES,4.3,4.3,6,"France métropolitaine : 4,3 pour les centres de plus de 1 GWh/an, jusqu'à 6 avec les petits",page web (juillet 2026),https://www.statistiques.developpement-durable.gouv.fr/la-consommation-delectricite-des-data-centers-en-2024
+RTE,4.5,4,5,"centres sur sites dédiés (hors salles internes des entreprises)",section 2.5.2 p. 27,https://assets.rte-france.com/prod/public/2025-12/2025-12-23-bilan-previsionnel-2025-consommation.pdf
+ADEME,9.91,,,"tous les centres recensés et les salles informatiques des bureaux",tableau p. 8,https://www.actu-environnement.com/media/pdf/news-47330-synthese-etude-Ademe-datacenter-scenario-janvier-2026.pdf
