@@ -1,0 +1,8 @@
+id_umap,id_dcb,nom_dcb,statut_dcb,annee_mise_en_service,puissance_mw_dcb,electricite_gwh_an,eau_m3_an,note,date_releve,url
+Jxz7H,DCB-93F755BA,Digital Reality MRS1,Opérationnel,2015,15.6,78,308823,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-93F755BA
+y9tTC,DCB-6DDE55E6,Digital Reality MRS2,Opérationnel,2018,16,80,325051,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-6DDE55E6
+7LByd,DCB-55169430,Digital Reality MRS3,Opérationnel,2020,25,125,509424,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-55169430
+loBiB,DCB-1EF3696D,Digital Reality MRS4,Opérationnel,2022,13.6,68,296446,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-1EF3696D
+MeheX,DCB-D458BFFE,Digital Realty MRS5,Annoncé,2026,22,39,142370,estimé à pleine capacité prévue,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-D458BFFE
+VlfGH,DCB-9C65BE69,Digital Realty MRS6,Annoncé,2028,50,329,1300000,"estimé à pleine capacité prévue ; valeur arrondie par le site (1,3 M)",2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-9C65BE69
+Wb8Hq,DCB-687AB78B,Segro Urban Logistics MR 1,Annoncé,,20,100,368869,estimé à pleine capacité prévue ; uMap indique 120 MW,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-687AB78B

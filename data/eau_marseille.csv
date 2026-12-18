@@ -1,0 +1,8 @@
+id_umap,id_dcb,nom_umap,statut_umap,statut_dcb,annee_mise_en_service,puissance_mw_umap,puissance_mw_dcb,electricite_gwh_an,eau_m3_an,piscines_olympiques,lon,lat,note,date_releve,url
+Jxz7H,DCB-93F755BA,MRS1 - Digital Realty,existant,Opérationnel,2015.0,,15.6,78,308823,124,5.374181,43.311143,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-93F755BA
+y9tTC,DCB-6DDE55E6,MRS2 - Digital Realty,existant,Opérationnel,2018.0,,16.0,80,325051,130,5.347252,43.338507,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-6DDE55E6
+7LByd,DCB-55169430,MRS3 - Digital Realty,existant,Opérationnel,2020.0,,25.0,125,509424,204,5.34678,43.338226,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-55169430
+loBiB,DCB-1EF3696D,MRS4 - Digital Realty,existant,Opérationnel,2022.0,,13.6,68,296446,119,5.346479,43.339443,,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-1EF3696D
+MeheX,DCB-D458BFFE,Digital Realty - MRS5,construction,Annoncé,2026.0,22.0,22.0,39,142370,57,5.353303,43.334199,estimé à pleine capacité prévue,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-D458BFFE
+VlfGH,DCB-9C65BE69,Digital Realty MRS6,construction,Annoncé,2028.0,80.0,50.0,329,1300000,520,5.397066,43.428481,"estimé à pleine capacité prévue ; valeur arrondie par le site (1,3 M)",2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-9C65BE69
+Wb8Hq,DCB-687AB78B,Segro Logistics,instruction,Annoncé,,120.0,20.0,100,368869,148,5.347941,43.350133,estimé à pleine capacité prévue ; uMap indique 120 MW,2026-12-18,https://datacenterbombs.org/fr/?dc=DCB-687AB78B
