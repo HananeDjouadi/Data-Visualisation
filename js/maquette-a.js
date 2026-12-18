@@ -30,7 +30,7 @@ Promise.all([
   d3.csv("data/scenarios.csv", d3.autoType)
 ]).then(([estimations, passe, futur]) => {
   dessinerGauche(estimations);
-  dessinerDroite(passe, futur);   // l'ancienne version, refaite à l'étape suivante
+  dessinerDroite(estimations, passe, futur);
 });
 
 
@@ -127,21 +127,156 @@ function dessinerGauche(estimations) {
 }
 
 
-// ---------- PANNEAU DROITE (version provisoire, refaite à l'étape suivante) ----------
-function dessinerDroite(passe, futur) {
+// ---------- PANNEAU DROITE : le passé mesuré, puis les scénarios jusqu'en 2035 ----------
+function dessinerDroite(estimations, passe, futur) {
   const largeur = 560, hauteur = 360;
-  const marge = { haut: 20, droite: 30, bas: 40, gauche: 50 };
-  const svg = d3.select("#panneau-droite").append("svg").attr("viewBox", [0, 0, largeur, hauteur]);
-  const x = d3.scaleLinear().domain([2018, 2035]).range([marge.gauche, largeur - marge.droite]);
-  const y = d3.scaleLinear().domain([0, d3.max([...passe, ...futur], d => d.twh)]).nice()
+  const marge = { haut: 24, droite: 110, bas: 40, gauche: 44 };   // à droite : la place des noms
+
+  const svg = d3.select("#panneau-droite").append("svg")
+    .attr("viewBox", [0, 0, largeur, hauteur]);
+
+  // 1. Chaque scénario part de l'estimation 2024 de SA source (panneau de gauche).
+  //    Le Shift Project ne publie pas d'estimation 2024 : ses scénarios restent des points en 2035.
+  const depart = new Map(estimations.map(d => [d.source, d.valeur]));
+  const scenarios = Array.from(
+    d3.group(futur, d => d.source + " | " + d.scenario),
+    ([cle, lignes]) => {
+      const source = lignes[0].source;
+      const points = depart.has(source)
+        ? [{ annee: 2024, twh: depart.get(source) }, ...lignes]
+        : lignes;
+      return { source, nom: lignes[0].scenario, points };
+    });
+
+  const mesure = passe.filter(d => d.source === "SDES");   // la courbe noire : la mesure officielle
+
+  // 2. Les échelles
+  const x = d3.scaleLinear()
+    .domain([2018, 2035])
+    .range([marge.gauche, largeur - marge.droite]);
+
+  const y = d3.scaleLinear()
+    .domain([0, d3.max(futur, d => d.twh)]).nice()
     .range([hauteur - marge.bas, marge.haut]);
-  svg.append("g").attr("class", "axe").attr("transform", `translate(0,${hauteur - marge.bas})`)
-    .call(d3.axisBottom(x).tickValues([2018, 2024, 2030, 2035]).tickFormat(d3.format("d")));
-  svg.append("g").attr("class", "axe").attr("transform", `translate(${marge.gauche},0)`).call(d3.axisLeft(y));
+
+  // 3. La grille horizontale et les axes
+  svg.append("g")
+    .attr("class", "grille")
+    .attr("transform", `translate(${marge.gauche},0)`)
+    .call(d3.axisLeft(y).tickSize(-(largeur - marge.gauche - marge.droite)).tickFormat(""));
+
+  svg.append("g")
+    .attr("class", "axe")
+    .attr("transform", `translate(0,${hauteur - marge.bas})`)
+    .call(d3.axisBottom(x).tickValues([2018, 2020, 2024, 2030, 2035]).tickFormat(d3.format("d")));
+
+  svg.append("g")
+    .attr("class", "axe")
+    .attr("transform", `translate(${marge.gauche},0)`)
+    .call(d3.axisLeft(y).ticks(5));
+
+  svg.append("text")
+    .attr("x", marge.gauche).attr("y", marge.haut - 10)
+    .attr("font-size", 13).attr("fill", "#666")
+    .text("TWh/an");
+
+  // 4. « aujourd'hui » : la ligne verticale en 2024
+  svg.append("line")
+    .attr("x1", x(2024)).attr("x2", x(2024))
+    .attr("y1", marge.haut).attr("y2", hauteur - marge.bas)
+    .attr("stroke", "#999").attr("stroke-dasharray", "2,3");
+
+  svg.append("text")
+    .attr("x", x(2024) + 5).attr("y", marge.haut + 12)
+    .attr("font-size", 12).attr("fill", "#666")
+    .text("aujourd'hui");
+
+  // 5. La zone d'incertitude : entre le scénario le plus bas et le plus haut, année par année
+  const tousLesPoints = scenarios.flatMap(s => s.points);
+  const zone = d3.rollups(tousLesPoints, v => ({
+      bas: d3.min(v, d => d.twh),
+      haut: d3.max(v, d => d.twh)
+    }), d => d.annee)
+    .map(([annee, v]) => ({ annee, ...v }))
+    .sort((a, b) => a.annee - b.annee);
+
+  svg.append("path")
+    .datum(zone)
+    .attr("fill", "#dfe6f5")
+    .attr("fill-opacity", 0.7)
+    .attr("d", d3.area()
+      .x(d => x(d.annee))
+      .y0(d => y(d.bas))
+      .y1(d => y(d.haut)));
+
+  // 6. La consommation mesurée : trait plein noir
   const ligne = d3.line().x(d => x(d.annee)).y(d => y(d.twh));
-  svg.append("g").selectAll("path").data(d3.group(futur, d => d.source + d.scenario)).join("path")
-    .attr("fill", "none").attr("stroke", ([, l]) => couleurs[l[0].source]).attr("stroke-width", 2)
-    .attr("stroke-dasharray", "6,4").attr("d", ([, l]) => ligne(l));
-  svg.append("path").attr("fill", "none").attr("stroke", "#222").attr("stroke-width", 3)
-    .attr("d", ligne(passe.filter(d => d.source === "SDES")));
+
+  svg.append("path")
+    .datum(mesure)
+    .attr("fill", "none")
+    .attr("stroke", "#222")
+    .attr("stroke-width", 3)
+    .attr("d", ligne);
+
+  // 7. Les scénarios : pointillés, une couleur par source
+  svg.append("g")
+    .selectAll("path")
+    .data(scenarios.filter(s => s.points.length > 1))
+    .join("path")
+      .attr("class", "scenario")
+      .attr("fill", "none")
+      .attr("stroke", s => couleurs[s.source])
+      .attr("stroke-width", 2.5)
+      .attr("stroke-dasharray", "6,4")
+      .attr("d", s => ligne(s.points));
+
+  // un point par valeur publiée (2030, 2035), avec l'infobulle
+  svg.append("g")
+    .selectAll("circle")
+    .data(futur)
+    .join("circle")
+      .attr("cx", d => x(d.annee))
+      .attr("cy", d => y(d.twh))
+      .attr("r", 5)
+      .attr("fill", "white")
+      .attr("stroke", d => couleurs[d.source])
+      .attr("stroke-width", 2.5)
+      .style("cursor", "pointer")
+      .on("mousemove", (evenement, d) => montrerInfobulle(evenement, `
+        <strong>${d.source} · ${d.annee}</strong><br>
+        Scénario « ${d.scenario} » : ${nombre(d.twh)} TWh<br>
+        <span class="petit">Source : ${d.reference}</span>`))
+      .on("mouseleave", cacherInfobulle);
+
+  // 8. Le nom de chaque source au bout de son scénario le plus haut en 2035
+  const finParSource = d3.rollups(futur.filter(d => d.annee === 2035),
+    v => d3.max(v, d => d.twh), d => d.source);
+
+  svg.append("g")
+    .selectAll("text")
+    .data(finParSource)
+    .join("text")
+      .attr("x", x(2035) + 10)
+      .attr("y", ([, twh]) => y(twh))
+      .attr("dy", "0.35em")
+      .attr("font-size", 14)
+      .attr("font-weight", 700)
+      .attr("fill", ([source]) => couleurs[source])
+      .text(([source]) => source);
+
+  // 9. L'écart en 2035 : accolade rouge entre le scénario le plus bas et le plus haut
+  const fin = zone.at(-1);
+  const xAccolade = x(2035) - 16;   // juste à gauche des points de 2035
+  svg.append("path")
+    .attr("d", `M${xAccolade + 6},${y(fin.haut)} H${xAccolade} V${y(fin.bas)} H${xAccolade + 6}`)
+    .attr("fill", "none").attr("stroke", "#c0392b").attr("stroke-width", 2);
+
+  svg.append("text")
+    .attr("class", "ecart")
+    .attr("x", xAccolade - 6)
+    .attr("y", y((fin.haut + fin.bas) / 2) - 30)
+    .attr("text-anchor", "end")
+    .attr("dy", "0.35em")
+    .text(`×${nombre(fin.haut / fin.bas)}`);
 }
