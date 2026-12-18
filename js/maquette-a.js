@@ -15,6 +15,10 @@ const infobulle = d3.select("#infobulle");
 d3.formatDefaultLocale({ decimal: ",", thousands: " ", grouping: [3], currency: ["", " €"] });
 const nombre = d3.format(".1f");
 
+// si l'utilisateur a demandé « moins d'animations » à son système, on dessine directement
+const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const duree = sansAnimation ? 0 : 900;
+
 function montrerInfobulle(evenement, html) {
   infobulle.attr("hidden", null).html(html)
     .style("left", (evenement.pageX + 14) + "px")
@@ -29,10 +33,53 @@ Promise.all([
   d3.csv("data/consommation_historique.csv", d3.autoType),
   d3.csv("data/scenarios.csv", d3.autoType)
 ]).then(([estimations, passe, futur]) => {
+  remplirChiffres(estimations, futur);
+  remplirPerimetres(estimations);
   dessinerGauche(estimations);
   const majZone = dessinerDroite(estimations, passe, futur);
   creerInteractions(estimations, futur, majZone);
 });
+
+
+// ---------- L'OUVERTURE : les deux chiffres à retenir, calculés depuis les CSV ----------
+function remplirChiffres(estimations, futur) {
+  const [min24, max24] = d3.extent(estimations, d => d.valeur);
+  const en2035 = futur.filter(d => d.annee === 2035);
+  const [min35, max35] = d3.extent(en2035, d => d.twh);
+
+  compter("#ecart-2024", max24 / min24);
+  compter("#ecart-2035", max35 / min35);
+  d3.select("#texte-2024").text(`d'écart entre les sources pour 2024 : de ${nombre(min24)} à ${nombre(max24)} TWh`);
+  d3.select("#texte-2035").text(`d'écart entre les scénarios pour 2035 : de ${nombre(min35)} à ${nombre(max35)} TWh`);
+}
+
+// le chiffre monte de ×1 jusqu'à sa valeur, comme un compteur
+function compter(selecteur, cible) {
+  d3.select(selecteur)
+    .text(`×${nombre(sansAnimation ? cible : 1)}`)
+    .transition().delay(300).duration(sansAnimation ? 0 : 1400).ease(d3.easeCubicOut)
+    .textTween(() => t => `×${nombre(1 + (cible - 1) * t)}`);
+}
+
+// ---------- POURQUOI UN TEL ÉCART : une colonne par source, du plus petit périmètre au plus large ----------
+function remplirPerimetres(estimations) {
+  const tries = [...estimations].sort((a, b) => a.valeur - b.valeur);
+  const plusGrand = d3.max(tries, d => d.max ?? d.valeur);
+
+  const colonnes = d3.select("#perimetres")
+    .selectAll("div")
+    .data(tries)
+    .join("div")
+      .attr("class", "perimetre")
+      .style("--couleur", d => couleurs[d.source]);
+
+  colonnes.append("div").attr("class", "valeur")
+    .html(d => `${nombre(d.valeur)}<small>TWh</small>`);
+  colonnes.append("div").attr("class", "qui").text(d => d.source);
+  colonnes.append("p").text(d => d.perimetre);
+  colonnes.append("div").attr("class", "jauge")
+    .append("span").style("width", d => `${100 * d.valeur / plusGrand}%`);
+}
 
 
 // ---------- PANNEAU GAUCHE : un point par source, une barre pour la fourchette ----------
@@ -69,7 +116,7 @@ function dessinerGauche(estimations) {
 
   svg.append("text")
     .attr("x", largeur - marge.droite).attr("y", hauteur - 6)
-    .attr("text-anchor", "end").attr("font-size", 13).attr("fill", "#666")
+    .attr("text-anchor", "end").attr("font-size", 13).attr("fill", "#5a6478")
     .text("TWh / an");
 
   // une ligne par source : nom, barre de la fourchette, point
@@ -97,23 +144,32 @@ function dessinerGauche(estimations) {
   // la fourchette n'existe que pour les sources qui en donnent une (min et max remplis)
   lignes.filter(d => d.min !== null)
     .append("line")
-      .attr("x1", d => x(d.min))
-      .attr("x2", d => x(d.max))
+      .attr("x1", d => x(d.valeur))
+      .attr("x2", d => x(d.valeur))
       .attr("stroke", d => couleurs[d.source])
       .attr("stroke-opacity", 0.4)
       .attr("stroke-width", 6)
-      .attr("stroke-linecap", "round");
+      .attr("stroke-linecap", "round")
+    // la fourchette s'ouvre une fois le point arrivé
+    .transition().delay((d, i) => sansAnimation ? 0 : 600 + i * 120).duration(duree)
+      .attr("x1", d => x(d.min))
+      .attr("x2", d => x(d.max));
 
+  // chaque point part de 0 et glisse jusqu'à sa valeur, l'un après l'autre
   lignes.append("circle")
-    .attr("cx", d => x(d.valeur))
+    .attr("cx", x(0))
     .attr("r", 9)
+    .attr("stroke", "white")
+    .attr("stroke-width", 2)
     .attr("fill", d => couleurs[d.source])
     .style("cursor", "pointer")
     .on("mousemove", (evenement, d) => montrerInfobulle(evenement, `
       <strong>${d.source} · 2024</strong><br>
       ${d.min !== null ? `${nombre(d.min)} à ${nombre(d.max)} TWh` : `≈ ${nombre(d.valeur)} TWh`}<br>
       <span class="petit">Périmètre : ${d.perimetre}<br>Source : ${d.reference}</span>`))
-    .on("mouseleave", cacherInfobulle);
+    .on("mouseleave", cacherInfobulle)
+    .transition().delay((d, i) => sansAnimation ? 0 : i * 120).duration(duree).ease(d3.easeCubicOut)
+      .attr("cx", d => x(d.valeur));
 
   // l'accolade rouge : l'écart entre la plus petite et la plus grande estimation
   const plusPetite = estimations[0];
@@ -121,13 +177,18 @@ function dessinerGauche(estimations) {
   const facteur = plusGrande.valeur / plusPetite.valeur;
   const yAccolade = hauteur - marge.bas - 14;
 
-  svg.append("path")
+  // l'accolade apparaît après les points
+  const apparition = svg.append("g")
+    .attr("opacity", sansAnimation ? 1 : 0);
+  apparition.transition().delay(sansAnimation ? 0 : 1400).duration(500).attr("opacity", 1);
+
+  apparition.append("path")
     .attr("d", `M${x(plusPetite.valeur)},${yAccolade - 8} V${yAccolade} H${x(plusGrande.valeur)} V${yAccolade - 8}`)
     .attr("fill", "none")
     .attr("stroke", "#c0392b")
     .attr("stroke-width", 2);
 
-  svg.append("text")
+  apparition.append("text")
     .attr("class", "ecart")
     .attr("x", (x(plusPetite.valeur) + x(plusGrande.valeur)) / 2)
     .attr("y", yAccolade - 14)
@@ -186,39 +247,50 @@ function dessinerDroite(estimations, passe, futur) {
 
   svg.append("text")
     .attr("x", marge.gauche).attr("y", marge.haut - 10)
-    .attr("font-size", 13).attr("fill", "#666")
+    .attr("font-size", 13).attr("fill", "#5a6478")
     .text("TWh/an");
 
   // 4. « aujourd'hui » : la ligne verticale en 2024
   svg.append("line")
     .attr("x1", x(2024)).attr("x2", x(2024))
     .attr("y1", marge.haut).attr("y2", hauteur - marge.bas)
-    .attr("stroke", "#999").attr("stroke-dasharray", "2,3");
+    .attr("stroke", "#9aa3b2").attr("stroke-dasharray", "2,3");
 
   svg.append("text")
     .attr("x", x(2024) + 5).attr("y", marge.haut + 12)
-    .attr("font-size", 12).attr("fill", "#666")
+    .attr("font-size", 12).attr("fill", "#5a6478")
     .text("aujourd'hui");
+
+  // Tout ce qui suit est dessiné dans un groupe « découpé » : le rectangle de découpe
+  // s'élargit de gauche à droite, et les courbes se dessinent comme si le temps avançait.
+  const decoupe = svg.append("clipPath").attr("id", "decoupe-droite")
+    .append("rect")
+      .attr("x", 0).attr("y", 0)
+      .attr("width", sansAnimation ? largeur : x(2018))
+      .attr("height", hauteur);
+  decoupe.transition().delay(300).duration(sansAnimation ? 0 : 1800).ease(d3.easeCubicInOut)
+    .attr("width", largeur);
+  const dessin = svg.append("g").attr("clip-path", "url(#decoupe-droite)");
 
   // 5. La zone d'incertitude : entre le scénario le plus bas et le plus haut, année par année.
   //    Elle est recalculée quand on masque une source (fonction majZone, plus bas).
-  const cheminZone = svg.append("path")
+  const cheminZone = dessin.append("path")
     .attr("fill", "#dfe6f5")
     .attr("fill-opacity", 0.7);
 
   // 6. La consommation mesurée : trait plein noir
   const ligne = d3.line().x(d => x(d.annee)).y(d => y(d.twh));
 
-  svg.append("path")
+  dessin.append("path")
     .datum(mesure)
     .attr("data-source", "SDES")
     .attr("fill", "none")
-    .attr("stroke", "#222")
+    .attr("stroke", "#14213d")
     .attr("stroke-width", 3)
     .attr("d", ligne);
 
   // 7. Les scénarios : pointillés, une couleur par source
-  svg.append("g")
+  dessin.append("g")
     .selectAll("path")
     .data(scenarios.filter(s => s.points.length > 1))
     .join("path")
@@ -231,7 +303,7 @@ function dessinerDroite(estimations, passe, futur) {
       .attr("d", s => ligne(s.points));
 
   // un point par valeur publiée (2030, 2035), avec l'infobulle
-  svg.append("g")
+  dessin.append("g")
     .selectAll("circle")
     .data(futur)
     .join("circle")
@@ -253,7 +325,7 @@ function dessinerDroite(estimations, passe, futur) {
   const finParSource = d3.rollups(futur.filter(d => d.annee === 2035),
     v => d3.max(v, d => d.twh), d => d.source);
 
-  svg.append("g")
+  dessin.append("g")
     .selectAll("text")
     .data(finParSource)
     .join("text")
@@ -267,9 +339,9 @@ function dessinerDroite(estimations, passe, futur) {
       .text(([source]) => source);
 
   // 9. L'écart en 2035 : accolade rouge entre le scénario le plus bas et le plus haut
-  const accolade = svg.append("path")
+  const accolade = dessin.append("path")
     .attr("fill", "none").attr("stroke", "#c0392b").attr("stroke-width", 2);
-  const texteEcart = svg.append("text")
+  const texteEcart = dessin.append("text")
     .attr("class", "ecart")
     .attr("text-anchor", "end")
     .attr("dy", "0.35em");

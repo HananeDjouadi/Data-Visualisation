@@ -1,47 +1,265 @@
-body { font-family: system-ui, Arial, sans-serif; max-width: 1200px; margin: 24px auto; padding: 0 16px; color: #222; }
-h1 { margin: 0 0 4px; }
-h2 { font-size: 1.15rem; margin: 0 0 2px; }
-.sous-titre, .aide { color: #666; margin: 0 0 12px; }
+/* Maquette A : mêmes couleurs et même police que la page d'accueil (index.html) */
+:root {
+  --fond: #eef1f4;       /* gris béton clair */
+  --carte: #ffffff;      /* fond des panneaux */
+  --encre: #14213d;      /* bleu nuit, le texte */
+  --doux: #5a6478;       /* texte secondaire */
+  --trait: #c9d0da;      /* filets et contours */
+  --rouge: #c0392b;      /* l'écart entre les sources */
+  --bleu: #2f6fd6;       /* liens et focus, comme l'accueil */
+}
 
-/* les deux graphiques côte à côte, l'un sous l'autre sur petit écran */
-.deux-panneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; }
-@media (max-width: 900px) { .deux-panneaux { grid-template-columns: 1fr; } }
-.deux-panneaux svg { width: 100%; height: auto; display: block; }
+* { box-sizing: border-box; }
 
-.axe text { font-size: 13px; }
-.grille line { stroke: #e6e6e6; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.5;
+}
+
+a { color: inherit; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 3px;
+}
+
+/* ---------- la barre du haut ---------- */
+.barre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--trait);
+}
+.retour { text-decoration: none; font-weight: 600; }
+.retour:hover { color: var(--bleu); }
+
+.fil { display: flex; margin: 0; padding: 0; list-style: none; color: var(--doux); }
+.fil li { padding: 0 14px; border-left: 1px solid var(--trait); }
+.fil li:first-child { border-left: none; }
+.fil a { text-decoration: none; }
+.fil a:hover { color: var(--bleu); }
+.fil .ici { color: var(--encre); font-weight: 700; }
+
+/* ---------- l'ouverture ---------- */
+.ouverture {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 32px 24px;
+}
+.sur-titre {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--doux);
+}
+h1 {
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0 0 24px;
+  max-width: 14em;
+}
+.chapeau {
+  font-size: 1.15rem;
+  color: var(--doux);
+  max-width: 38em;
+  margin: 0 0 36px;
+}
+
+/* les deux chiffres à retenir */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 2px solid var(--encre);
+  max-width: 820px;
+}
+.chiffre { padding: 20px 28px 8px 0; }
+.chiffre + .chiffre { padding-left: 28px; border-left: 1px solid var(--trait); }
+.chiffre strong {
+  display: block;
+  font-variation-settings: "wdth" 120;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--rouge);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+}
+.chiffre span { color: var(--doux); }
+
+/* ---------- les deux panneaux ---------- */
+main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 0; }
+
+.deux-panneaux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.panneau {
+  position: relative;
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  padding: 28px 28px 20px;
+}
+.numero {
+  position: absolute;
+  top: -1px; left: -1px;
+  margin: 0;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  background: var(--encre);
+  color: white;
+  font-weight: 700;
+}
+h2 {
+  font-variation-settings: "wdth" 112;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 8px 0 6px;
+}
+.aide { color: var(--doux); margin: 0 0 16px; font-size: 0.95rem; }
+
+.deux-panneaux svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* la légende du panneau de droite */
+.legende { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; white-space: nowrap; }
+.legende i { display: inline-block; width: 22px; }
+.trait-plein { border-top: 3px solid var(--encre); }
+.trait-pointille { border-top: 2.5px dashed var(--doux); }
+.carre-zone { height: 12px; background: #dfe6f5; }
+
+/* ---------- les graphiques ---------- */
+svg text { font-family: "Archivo", system-ui, sans-serif; }
+.axe text { font-size: 13px; fill: var(--doux); }
+.axe path, .axe line { stroke: var(--trait); }
+.grille line { stroke: #e9edf2; }
 .grille .domain { display: none; }
-.nom-source { font-size: 15px; }
-.ecart { fill: #c0392b; font-size: 14px; font-weight: 700; }
+.nom-source { font-size: 15px; font-weight: 600; fill: var(--encre); }
+.ecart { fill: var(--rouge); font-size: 14px; font-weight: 700; }
 
+/* ---------- l'infobulle ---------- */
 #infobulle {
   position: absolute;
   pointer-events: none;   /* la souris passe à travers */
-  background: white;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  padding: 8px 12px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  background: var(--encre);
+  color: white;
+  border-radius: 4px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 20px rgb(20 33 61 / 0.25);
   font-size: 14px;
-  max-width: 280px;
+  max-width: 300px;
+  z-index: 10;
 }
-#infobulle .petit { color: #666; font-size: 12px; }
+#infobulle .petit { color: var(--trait); font-size: 12px; }
 
-/* interactions */
+/* ---------- les interactions ---------- */
 [data-source] { transition: opacity 0.3s; }
 .efface { opacity: 0.12; }                 /* source non choisie */
 .masque { display: none; }                 /* source décochée */
 .ligne-source { cursor: pointer; }
 .ligne-source:hover .nom-source { text-decoration: underline; }
-.ligne-source.choisie .nom-source { font-weight: 700; }
-#message { margin-top: 16px; min-height: 1.5em; }
+.ligne-source.choisie .nom-source { font-weight: 800; }
+.ligne-source.choisie rect { fill: #f2f5f9; }
 
-#boutons-sources { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+#message {
+  margin: 20px 0 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--encre);
+  background: var(--carte);
+  min-height: 1.5em;
+}
+
+#boutons-sources { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 #boutons-sources button {
   display: flex; align-items: center; gap: 8px;
-  font: inherit; padding: 5px 16px; border-radius: 999px;
-  border: 2px solid var(--couleur); background: white; cursor: pointer;
+  font: inherit; font-weight: 600; font-size: 0.9rem;
+  padding: 6px 16px; border-radius: 999px;
+  border: 2px solid var(--couleur); background: white; color: var(--encre);
+  cursor: pointer; transition: background 0.2s;
 }
+#boutons-sources button:hover { background: #f2f5f9; }
 #boutons-sources button .pastille { width: 12px; height: 12px; border-radius: 50%; background: var(--couleur); }
 #boutons-sources button[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
 #boutons-sources button[aria-pressed="false"] .pastille { background: white; border: 2px solid var(--couleur); }
+
+/* ---------- pourquoi un tel écart ---------- */
+.pourquoi { margin-top: 56px; }
+.pourquoi h2 { font-size: 1.6rem; }
+.perimetres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 2px solid var(--encre);
+}
+.perimetre { padding: 20px 20px 8px 0; }
+.perimetre + .perimetre { padding-left: 20px; border-left: 1px solid var(--trait); }
+.perimetre .valeur {
+  font-variation-settings: "wdth" 115;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.perimetre .valeur small { font-size: 0.9rem; font-weight: 600; color: var(--doux); margin-left: 4px; }
+.perimetre .qui { font-weight: 700; margin: 10px 0 4px; display: flex; align-items: center; gap: 8px; }
+.perimetre .qui::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--couleur); }
+.perimetre p { margin: 0; color: var(--doux); font-size: 0.92rem; }
+/* une barre qui montre la taille relative du chiffre */
+.perimetre .jauge { height: 4px; background: #e3e8ef; margin: 12px 0 0; }
+.perimetre .jauge span { display: block; height: 100%; background: var(--couleur); }
+
+/* ---------- l'échelle suivante ---------- */
+.suite {
+  display: block;
+  margin: 56px 0 0;
+  padding: 28px 0;
+  border-top: 2px solid var(--encre);
+  border-bottom: 1px solid var(--trait);
+  text-decoration: none;
+}
+.suite-lieu { display: block; color: var(--doux); font-size: 0.9rem; }
+.suite-titre {
+  font-variation-settings: "wdth" 120;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+}
+.suite:hover .suite-titre { color: var(--bleu); }
+
+footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  font-size: 0.88rem;
+  color: var(--doux);
+}
+footer p { margin: 0 0 6px; max-width: 60em; }
+
+/* ---------- petits écrans ---------- */
+@media (max-width: 900px) {
+  .deux-panneaux { grid-template-columns: 1fr; }
+  .perimetres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .perimetre:nth-child(3) { padding-left: 0; border-left: none; }
+}
+@media (max-width: 560px) {
+  .barre, .ouverture, main, footer { padding-left: 18px; padding-right: 18px; }
+  .chiffres, .perimetres { grid-template-columns: 1fr; }
+  .chiffre + .chiffre, .perimetre + .perimetre { padding-left: 0; border-left: none; border-top: 1px solid var(--trait); }
+  .panneau { padding: 28px 16px 16px; }
+}
+
+/* pas d'animation si l'utilisateur le demande à son système */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

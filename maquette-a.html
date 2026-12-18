@@ -2,29 +2,90 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Maquette A : combien consomment les data centers ?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Combien consomment les data centers ? · L'IA a besoin de courant</title>
+  <!-- même police que la page d'accueil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/maquette-a.css">
 </head>
 <body>
-  <h1>Combien consomment les data centers ?</h1>
-  <p class="sous-titre">Comparer les scénarios 2035 et mesurer l'écart entre les sources</p>
 
-  <div class="deux-panneaux">
-    <section>
-      <h2>Aujourd'hui : personne n'est d'accord</h2>
-      <p class="aide">Consommation des data centers en France en 2024, selon chaque source (TWh/an)</p>
-      <div id="panneau-gauche"></div>
-    </section>
-    <section>
-      <h2>Et demain ? Les scénarios 2035</h2>
-      <p class="aide">Trait plein = mesuré, pointillés = scénarios</p>
-      <div id="panneau-droite"></div>
-      <!-- un bouton par source de scénarios : afficher / masquer -->
-      <div id="boutons-sources"></div>
-    </section>
-  </div>
+  <!-- la barre du haut : retour à l'accueil et position dans le parcours -->
+  <nav class="barre" aria-label="Parcours">
+    <a href="index.html" class="retour">← L'IA a besoin de courant</a>
+    <ol class="fil">
+      <li class="ici" aria-current="page">La France</li>
+      <li><a href="maquette-b.html">Les régions</a></li>
+      <li>Le port de Marseille</li>
+    </ol>
+  </nav>
 
-  <p id="message" class="aide">Cliquez sur une source à gauche pour la mettre en avant à droite.</p>
+  <!-- l'ouverture : la question et les deux chiffres à retenir -->
+  <header class="ouverture">
+    <p class="sur-titre">Échelle 1 sur 3 · La France</p>
+    <h1>Combien consomment les data centers&nbsp;?</h1>
+    <p class="chapeau">
+      La question paraît simple. Pourtant, les organismes publics ne donnent pas le même chiffre pour 2024,
+      et leurs scénarios pour 2035 divergent encore plus. Avant de planifier le réseau électrique,
+      il faut savoir que l'avenir est incertain&nbsp;: l'écart entre les sources est lui-même une information.
+    </p>
+    <!-- les deux chiffres sont calculés à partir des CSV (voir remplirChiffres dans le JS) -->
+    <div class="chiffres">
+      <div class="chiffre">
+        <strong id="ecart-2024">×…</strong>
+        <span id="texte-2024">d'écart entre les sources pour 2024</span>
+      </div>
+      <div class="chiffre">
+        <strong id="ecart-2035">×…</strong>
+        <span id="texte-2035">d'écart entre les scénarios pour 2035</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="deux-panneaux">
+      <section class="panneau">
+        <p class="numero">1</p>
+        <h2>Aujourd'hui&nbsp;: personne n'est d'accord</h2>
+        <p class="aide">Consommation des data centers en France en 2024, selon chaque source (TWh par an). Survolez un point pour voir le périmètre, cliquez sur une ligne pour suivre la source à droite.</p>
+        <div id="panneau-gauche"></div>
+      </section>
+
+      <section class="panneau">
+        <p class="numero">2</p>
+        <h2>Et demain&nbsp;? Les scénarios 2035</h2>
+        <p class="aide">
+          <span class="legende"><i class="trait-plein"></i>mesuré (SDES)</span>
+          <span class="legende"><i class="trait-pointille"></i>scénarios</span>
+          <span class="legende"><i class="carre-zone"></i>du plus bas au plus haut</span>
+        </p>
+        <div id="panneau-droite"></div>
+        <!-- un bouton par source de scénarios : afficher / masquer -->
+        <div id="boutons-sources" role="group" aria-label="Afficher ou masquer les scénarios d'une source"></div>
+      </section>
+    </div>
+
+    <p id="message" aria-live="polite">Cliquez sur une source à gauche pour la mettre en avant à droite.</p>
+
+    <!-- pourquoi un tel écart : le périmètre de chaque source, rempli depuis estimations_2024.csv -->
+    <section class="pourquoi">
+      <h2>Pourquoi un tel écart&nbsp;?</h2>
+      <p class="aide">Chaque source ne compte pas les mêmes bâtiments. Plus le périmètre est large, plus le chiffre est élevé.</p>
+      <div id="perimetres" class="perimetres"></div>
+    </section>
+
+    <a class="suite" href="maquette-b.html">
+      <span class="suite-lieu">Échelle suivante · Les régions</span>
+      <span class="suite-titre">Où se construisent-ils&nbsp;? →</span>
+    </a>
+  </main>
+
+  <footer>
+    <p>Sources&nbsp;: Arcep (enquête « Pour un numérique soutenable », 2026), SDES (2026), RTE (Bilan prévisionnel 2025), ADEME (étude prospective, janvier 2026), The Shift Project (note de novembre 2026). Valeurs relevées à la main dans chaque document&nbsp;; la référence précise est donnée dans les infobulles.</p>
+    <p>Projet de Leticia Ghilas, Hanane Djouadi et Aldjia Yennek, Master 2, Université Claude Bernard Lyon 1.</p>
+  </footer>
 
   <!-- l'infobulle, cachée tant qu'on ne survole rien -->
   <div id="infobulle" hidden></div>
