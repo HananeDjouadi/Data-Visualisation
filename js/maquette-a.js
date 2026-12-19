@@ -425,7 +425,7 @@ function creerInteractions(estimations, futur, majZone) {
       .attr("type", "button")
       .attr("aria-pressed", "true")
       .style("--couleur", d => couleurs[d])
-      .html(d => `<span class="pastille"></span>${d}`)
+      .text(d => d)
       .on("click", function (evenement, source) {
         if (visibles.has(source)) visibles.delete(source); else visibles.add(source);
         d3.select(this).attr("aria-pressed", visibles.has(source));

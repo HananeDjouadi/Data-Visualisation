@@ -1,25 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Où se construisent les data centers ?</title>
-  <link rel="stylesheet" href="css/maquette-b.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Où se construisent les data centers ? · L'IA a besoin de courant</title>
+  <!-- même police que la page d'accueil et les maquettes A et C -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/maquette-b.css?v=6">
 </head>
 <body>
-  <h1>Où se construisent les data centers ?</h1>
-  <p class="sous-titre">Data centers existants, projets et oppositions locales en France métropolitaine</p>
 
-  <main class="contenu">
-    <!-- à gauche : la carte -->
-    <div id="carte"></div>
-    <!-- à droite : filtres, compteurs et barres (étape 3) -->
-    <div id="panneau"></div>
+  <!-- la barre du haut : retour à l'accueil et position dans le parcours -->
+  <nav class="barre" aria-label="Parcours">
+    <a href="index.html" class="retour">← L'IA a besoin de courant</a>
+    <ol class="fil">
+      <li><a href="maquette-a.html">La France</a></li>
+      <li class="ici" aria-current="page">Les régions</li>
+      <li><a href="maquette-c.html">Le port de Marseille</a></li>
+    </ol>
+  </nav>
+
+  <!-- l'ouverture : la question et les trois compteurs -->
+  <header class="ouverture">
+    <p class="sur-titre">Échelle 2 sur 3 · Les régions</p>
+    <h1>Où se construisent les data centers&nbsp;?</h1>
+    <p class="chapeau">
+      Derrière les chiffres nationaux, il y a des lieux concrets. Voici les data centers en service,
+      les projets et les oppositions locales en France métropolitaine, région par région.
+    </p>
+    <!-- les compteurs sont calculés à partir des sites de la carte (voir dessinerCompteurs dans le JS) -->
+    <div id="compteurs" class="chiffres"></div>
+  </header>
+
+  <main>
+    <div class="deux-panneaux">
+      <section class="panneau">
+        <p class="numero">1</p>
+        <h2>La carte des sites</h2>
+        <p class="aide">Survolez un site pour voir son nom, son statut et sa puissance quand elle est connue. Les cercles ambre sont les arrivées de câbles sous-marins&nbsp;: plus le cercle est grand, plus il y a de câbles. Cliquez dessus pour voir les pays reliés.</p>
+        <div id="filtres" class="filtres" role="group" aria-label="Afficher ou masquer une couche de la carte"></div>
+        <div id="carte"></div>
+      </section>
+
+      <section class="panneau">
+        <p class="numero">2</p>
+        <h2>Nombre de sites par région</h2>
+        <p class="aide">Cliquez sur une région pour zoomer sur la carte, cliquez à nouveau dessus pour revenir à la France.</p>
+        <p class="aide">
+          <span class="legende"><i class="carre-existant"></i>existants</span>
+          <span class="legende"><i class="carre-projet"></i>projets</span>
+        </p>
+        <div id="barres"></div>
+      </section>
+    </div>
+
+    <!-- le lien entre câbles et data centers, calculé dans le JS -->
+    <p id="constat-cables" class="constat"></p>
+    <!-- les pays reliés par les câbles, remplis au clic sur un cercle -->
+    <div id="fiche-cables" aria-live="polite"><p>Cliquez sur un cercle ambre de la carte pour voir les pays reliés par ses câbles.</p></div>
+    <p class="note">Ces câbles sont la partie sous-marine des «&nbsp;backbones&nbsp;», les grandes liaisons d'internet. Les liaisons terrestres ne sont pas sur la carte.</p>
+
+    <a class="suite" href="maquette-c.html">
+      <span class="suite-lieu">Échelle suivante · Le port de Marseille</span>
+      <span class="suite-titre">Que se passe-t-il quand le réseau est plein&nbsp;? →</span>
+    </a>
   </main>
 
-  <!-- l'infobulle, cachée au départ (étape 4) -->
+  <footer>
+    <p>Source des sites&nbsp;: carte uMap du collectif «&nbsp;Le Nuage était sous nos pieds&nbsp;» (export du 17 décembre 2026). Les recours en justice sont comptés avec les oppositions&nbsp;; les sites «&nbsp;clé en main&nbsp;» et l'outre-mer ne sont pas affichés.</p>
+    <p>Source des câbles&nbsp;: TeleGeography, Submarine Cable Map (consultée le 19 décembre 2026).</p>
+    <p>Projet de Leticia Ghilas, Hanane Djouadi et Aldjia Yennek, Master 2, Université Claude Bernard Lyon 1.</p>
+  </footer>
+
+  <!-- l'infobulle, cachée tant qu'on ne survole rien -->
   <div id="infobulle" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="js/maquette-b.js"></script>
+  <script src="js/maquette-b.js?v=6"></script>
 </body>
 </html>

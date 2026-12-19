@@ -13,8 +13,12 @@ function familleAffichee(site) {
 const couleurs = {
   existant: "#9a9a9a",
   projet: "#2f6fd6",
-  opposition: "#c0392b"
+  opposition: "#c0392b",
+  cable: "#c27a10"        // ambre : les câbles sous-marins
 };
+
+// pour les grands chiffres, un gris plus foncé, plus lisible (comme sur l'accueil)
+const couleursTexte = { ...couleurs, existant: "#6f6f6f" };
 
 // les statuts du fichier, écrits pour l'infobulle
 const libellesStatut = {
@@ -25,6 +29,9 @@ const libellesStatut = {
   opposition: "opposition locale",
   recours: "recours en justice"
 };
+
+// si l'utilisateur a demandé « moins d'animations » à son système, on dessine directement
+const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // l'infobulle (mêmes fonctions que la maquette A)
 const infobulle = d3.select("#infobulle");
@@ -61,17 +68,23 @@ const svg = d3.select("#carte").append("svg")
 // partagés entre la carte et les barres (remplis dans dessinerCarte)
 let projection, chemin, groupeCarte, regionsCarte;
 let regionChoisie = null;
+let paysDuCable;   // nom du câble -> liste des pays reliés
 
 Promise.all([
   d3.json("data/regions.geojson"),
   d3.json("data/sites.geojson"),
-  d3.csv("data/sites_par_region.csv", d3.autoType)   // NOUVEAU
-]).then(([regions, sites, parRegion]) => {
+  d3.csv("data/sites_par_region.csv", d3.autoType),
+  d3.csv("data/atterrissements.csv", d3.autoType),    // les câbles sous-marins
+  d3.csv("data/cables_pays.csv")                      // les pays reliés par chaque câble
+]).then(([regions, sites, parRegion, atterrissements, cablesPays]) => {
+
+  paysDuCable = new Map(cablesPays.map(c => [c.cable, enListe(c.pays)]));
 
   const sitesCarte = sites.features.filter(s =>
     s.properties.region !== "Outre-mer" && familleAffichee(s) !== null);
 
-  dessinerCarte(regions, sitesCarte);
+  dessinerCarte(regions, sitesCarte, atterrissements);
+  ecrireConstatCables(sitesCarte, atterrissements);
   dessinerFiltres();
   dessinerCompteurs(sitesCarte);
   dessinerBarres(parRegion.filter(d => d.region !== "Outre-mer"));
@@ -79,7 +92,7 @@ Promise.all([
 
 
 // ---------- LA CARTE (étapes 1 et 2, rangées dans une fonction) ----------
-function dessinerCarte(regions, sitesCarte) {
+function dessinerCarte(regions, sitesCarte, atterrissements) {
   regionsCarte = regions;
   projection = d3.geoConicConformal().fitSize([largeur, hauteur], regions);
   chemin = d3.geoPath(projection);
@@ -93,6 +106,8 @@ function dessinerCarte(regions, sitesCarte) {
     .join("path")
       .attr("class", "region")
       .attr("d", chemin);
+
+  dessinerCables(atterrissements);   // avant les sites, pour rester dessous
 
   const ordre = { existant: 0, projet: 1, opposition: 2 };
   sitesCarte.sort((a, b) => ordre[familleAffichee(a)] - ordre[familleAffichee(b)]);
@@ -129,6 +144,93 @@ function dessinerCarte(regions, sitesCarte) {
 }
 
 
+// ---------- LES CÂBLES SOUS-MARINS : un cercle par point d'arrivée sur la côte ----------
+function dessinerCables(atterrissements) {
+  // la surface du cercle suit le nombre de câbles en service
+  const rayon = d3.scaleSqrt().domain([0, 12]).range([0, 20]);
+  const principal = d3.greatest(atterrissements, d => d.nb_cables_en_service);   // Marseille
+
+  const arrivees = groupeCarte.append("g")
+    .selectAll("g")
+    .data(atterrissements)
+    .join("g")
+      .attr("class", "cable")
+      .attr("data-famille", "cable")
+      .attr("transform", d => `translate(${projection([d.longitude, d.latitude])})`)
+      .on("mousemove", (evenement, d) => montrerInfobulle(evenement, texteCable(d)))
+      .on("click", (evenement, d) => ecrireFicheCables(d))
+      .on("mouseleave", cacherInfobulle);
+
+  arrivees.append("circle").attr("r", d => rayon(d.nb_cables_en_service));
+
+  // on écrit seulement le nom du point qui reçoit le plus de câbles
+  arrivees.filter(d => d === principal).append("text")
+    .attr("y", d => rayon(d.nb_cables_en_service) + 15)
+    .attr("text-anchor", "middle")
+    .text(d => `${d.lieu} : ${d.nb_cables_en_service} câbles`);
+}
+
+// "A; B; C" -> ["A", "B", "C"] (et une liste vide si la case est vide)
+function enListe(texte) {
+  return texte ? texte.split(";").map(t => t.trim()) : [];
+}
+
+// le contenu de l'infobulle d'un point d'arrivée
+function texteCable(d) {
+  const n = d.nb_cables_en_service;
+  const enService = enListe(d.cables_en_service);
+  const annonces = enListe(d.cables_annonces);
+  const ligne = nom => `<strong>${nom}</strong> → ${paysDuCable.get(nom).join(", ")}`;
+
+  // avec un ou deux câbles on écrit tous les pays ; sinon (Marseille) seulement leur nombre, le détail est au clic
+  const nbPays = new Set(enService.flatMap(nom => paysDuCable.get(nom))).size;
+  const detail = n <= 2
+    ? ` :<br>${enService.map(ligne).join("<br>")}`
+    : `<br>vers ${nbPays} pays`;
+
+  return `<strong>${d.lieu}</strong><br>
+    ${n} câble${n > 1 ? "s" : ""} sous-marin${n > 1 ? "s" : ""} en service${detail}<br>
+    ${annonces.length ? `+ ${annonces.length} annoncé${annonces.length > 1 ? "s" : ""}<br>` : ""}
+    <span class="petit">Cliquez pour voir la liste des pays sous la carte</span>`;
+}
+
+// la fiche sous la carte : tous les pays, câble par câble
+function ecrireFicheCables(d) {
+  const enService = enListe(d.cables_en_service);
+  const pays = new Set(enService.flatMap(nom => paysDuCable.get(nom)));
+  const ligne = (nom, annonce) =>
+    `<li><strong>${nom}</strong>${annonce ? " (annoncé)" : ""} → ${paysDuCable.get(nom).join(", ")}</li>`;
+
+  d3.select("#fiche-cables").html(
+    `<h3>${d.lieu} : ${enService.length} câble${enService.length > 1 ? "s" : ""} en service vers ${pays.size} pays ou territoire${pays.size > 1 ? "s" : ""}</h3>
+     <ul>${enService.map(nom => ligne(nom, false)).join("")}${enListe(d.cables_annonces).map(nom => ligne(nom, true)).join("")}</ul>`);
+
+  d3.selectAll(".cable").classed("choisi", c => c === d);
+}
+
+// la phrase sous la carte, calculée à partir des données
+function ecrireConstatCables(sitesCarte, atterrissements) {
+  const distanceMax = 20;        // en km
+  const rayonTerre = 6371;       // en km : d3.geoDistance donne un angle, on le convertit
+  const existants = sitesCarte.filter(s => familleAffichee(s) === "existant");
+  const estProche = (s, d) =>
+    d3.geoDistance(s.geometry.coordinates, [d.longitude, d.latitude]) * rayonTerre < distanceMax;
+
+  const principal = d3.greatest(atterrissements, d => d.nb_cables_en_service);
+  const autres = atterrissements.filter(d => d !== principal);
+  const presPrincipal = existants.filter(s => estProche(s, principal)).length;
+  const presAutres = existants.filter(s => autres.some(d => estProche(s, d))).length;
+
+  // un câble peut arriver à deux endroits : on ne le compte qu'une fois
+  const cables = new Set(atterrissements.flatMap(d => enListe(d.cables_en_service)));
+
+  d3.select("#constat-cables").html(
+    `<strong>${principal.lieu} reçoit ${principal.nb_cables_en_service} des ${cables.size} câbles sous-marins en service.</strong>
+     ${presPrincipal} data centers existants sont à moins de ${distanceMax} km de ce point,
+     contre ${presAutres} autour des ${autres.length} autres points d'arrivée réunis.`);
+}
+
+
 // ---------- NOUVEAU : LES COMPTEURS ----------
 function dessinerCompteurs(sitesCarte) {
   // compter les sites de chaque famille, à partir des mêmes données que la carte
@@ -140,35 +242,31 @@ function dessinerCompteurs(sitesCarte) {
     { famille: "opposition", texte: "oppositions et recours" }
   ];
 
-  const bloc = d3.select("#panneau").append("div").attr("class", "compteurs");
-
-  const un = bloc.selectAll("div")
+  const un = d3.select("#compteurs").selectAll("div")
     .data(compteurs)
     .join("div")
-      .attr("class", "compteur");
+      .attr("class", "chiffre")
+      .style("--couleur", d => couleursTexte[d.famille]);
 
-  un.append("div")
-    .attr("class", "nombre")
-    .style("color", d => couleurs[d.famille])
-    .text(d => nb.get(d.famille) ?? 0);
+  // le nombre monte de 0 jusqu'à sa valeur, comme dans la maquette A
+  un.append("strong")
+    .text(d => sansAnimation ? (nb.get(d.famille) ?? 0) : 0)
+    .transition().delay(300).duration(sansAnimation ? 0 : 1400).ease(d3.easeCubicOut)
+    .textTween(d => t => Math.round((nb.get(d.famille) ?? 0) * t));
 
-  un.append("div")
-    .attr("class", "legende-compteur")
-    .text(d => d.texte);
+  un.append("span").text(d => d.texte);
 }
 
 
 // ---------- NOUVEAU : LES BARRES PAR RÉGION ----------
 function dessinerBarres(parRegion) {
-  const l = 460, h = 380;
-  const marge = { haut: 10, droite: 40, bas: 30, gauche: 150 };
+  const l = 560, h = 600;
+  const marge = { haut: 10, droite: 40, bas: 30, gauche: 170 };
 
   // de la région qui a le plus de sites à celle qui en a le moins
   parRegion.sort((a, b) => (b.existant + b.total_projets) - (a.existant + a.total_projets));
 
-  d3.select("#panneau").append("h3").text("Nombre de sites par région");
-
-  const svgB = d3.select("#panneau").append("svg")
+  const svgB = d3.select("#barres").append("svg")
     .attr("viewBox", [0, 0, l, h]);
 
   const x = d3.scaleLinear()
@@ -190,12 +288,18 @@ function dessinerBarres(parRegion) {
       .attr("transform", d => `translate(0,${y(d.region)})`);
 
     lignes
-        .style("cursor", "pointer")
         .on("click", (evenement, d) => {
         // 1er clic : on zoome sur la région ; 2e clic sur la même : retour à la France
         regionChoisie = (regionChoisie === d.region) ? null : d.region;
         lignes.classed("choisie", r => r.region === regionChoisie);
         zoomerSur(regionChoisie); });
+
+  // un fond sur toute la ligne : il agrandit la zone cliquable et marque la région choisie
+  lignes.append("rect")
+    .attr("class", "fond")
+    .attr("y", -y.step() * y.padding() / 2)
+    .attr("width", l)
+    .attr("height", y.step());
 
   // le nom de la région
   lignes.append("text")
@@ -203,7 +307,7 @@ function dessinerBarres(parRegion) {
     .attr("y", y.bandwidth() / 2)
     .attr("dy", "0.35em")
     .attr("text-anchor", "end")
-    .attr("font-size", 12)
+    .attr("class", "nom-region")
     .text(d => nomCourt(d.region));
 
   // la barre grise : les existants
@@ -225,47 +329,40 @@ function dessinerBarres(parRegion) {
     .attr("x", d => x(d.existant + d.total_projets) + 5)
     .attr("y", y.bandwidth() / 2)
     .attr("dy", "0.35em")
-    .attr("font-size", 11)
-    .attr("fill", "#666")
+    .attr("class", "total")
     .text(d => d.existant + d.total_projets);
 
   // l'axe du bas
   svgB.append("g")
+    .attr("class", "axe")
     .attr("transform", `translate(0,${h - marge.bas})`)
     .call(d3.axisBottom(x).ticks(5));
-
-  d3.select("#panneau").append("p")
-    .attr("class", "petit")
-    .html(`<span style="color:${couleurs.existant}">■</span> existants
-           <span style="color:${couleurs.projet}">■</span> projets`);
 }
 
 function dessinerFiltres() {
   const familles = [
     { famille: "existant", texte: "Existants" },
     { famille: "projet", texte: "Projets" },
-    { famille: "opposition", texte: "Oppositions" }
+    { famille: "opposition", texte: "Oppositions" },
+    { famille: "cable", texte: "Câbles sous-marins" }
   ];
   const visibles = new Set(familles.map(d => d.famille));   // au départ, tout est affiché
 
-  d3.select("#panneau").append("h3").text("Filtrer par statut");
-
-  d3.select("#panneau").append("div")
-    .attr("class", "filtres")
+  d3.select("#filtres")
     .selectAll("button")
     .data(familles)
     .join("button")
       .attr("type", "button")
       .attr("aria-pressed", "true")
       .style("--couleur", d => couleurs[d.famille])
-      .html(d => `<span class="pastille"></span>${d.texte}`)
+      .text(d => d.texte)
       .on("click", function (evenement, d) {
         // afficher ↔ masquer
         if (visibles.has(d.famille)) visibles.delete(d.famille);
         else visibles.add(d.famille);
         d3.select(this).attr("aria-pressed", visibles.has(d.famille));
         // masquer sur la carte tous les points de cette famille
-        d3.selectAll(".site").classed("masque", function () {
+        d3.selectAll(".site, .cable").classed("masque", function () {
           return !visibles.has(this.dataset.famille);
         });
       });
@@ -283,7 +380,7 @@ function zoomerSur(nomRegion) {
     ty = hauteur / 2 - k * (y0 + y1) / 2;
   }
 
-  const duree = 750;
+  const duree = sansAnimation ? 0 : 750;
   groupeCarte.transition().duration(duree)
     .attr("transform", `translate(${tx},${ty}) scale(${k})`);
 
@@ -297,4 +394,7 @@ function zoomerSur(nomRegion) {
       const [x, y] = projection(s.geometry.coordinates);
       return `translate(${x},${y}) rotate(180) scale(${1 / k})`;
     });
+
+  groupeCarte.selectAll(".cable").transition().duration(duree)
+    .attr("transform", d => `translate(${projection([d.longitude, d.latitude])}) scale(${1 / k})`);
 }

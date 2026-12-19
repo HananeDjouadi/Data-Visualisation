@@ -1,98 +1,269 @@
+/* Maquette B : mêmes couleurs, même police et même barre du haut que l'accueil et les maquettes A et C */
+:root {
+  --fond: #eef1f4;       /* gris béton clair */
+  --carte: #ffffff;      /* fond des panneaux */
+  --encre: #14213d;      /* bleu nuit, le texte */
+  --doux: #5a6478;       /* texte secondaire */
+  --trait: #c9d0da;      /* filets et contours */
+  --bleu: #2f6fd6;       /* liens et focus, comme l'accueil */
+
+  /* une couleur par statut, les mêmes que dans le JS et sur l'accueil */
+  --existant: #9a9a9a;
+  --projet: #2f6fd6;
+  --cable: #c27a10;      /* ambre : les câbles sous-marins */
+}
+
+* { box-sizing: border-box; }
+
 body {
-  font-family: system-ui, sans-serif;
-  margin: 24px;
-  color: #222;
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.5;
 }
-.sous-titre {
-  color: #666;
-  margin-top: -8px;
+
+a { color: inherit; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 3px;
 }
-.contenu {
-  display: flex;   /* carte à gauche, panneau à droite */
+
+/* ---------- la barre du haut ---------- */
+.barre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--trait);
+}
+.retour { text-decoration: none; font-weight: 600; }
+.retour:hover { color: var(--bleu); }
+
+.fil { display: flex; margin: 0; padding: 0; list-style: none; color: var(--doux); }
+.fil li { padding: 0 14px; border-left: 1px solid var(--trait); }
+.fil li:first-child { border-left: none; }
+.fil a { text-decoration: none; }
+.fil a:hover { color: var(--bleu); }
+.fil .ici { color: var(--encre); font-weight: 700; }
+
+/* ---------- l'ouverture ---------- */
+.ouverture {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 56px 32px 24px;
+}
+.sur-titre {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--doux);
+}
+h1 {
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0 0 24px;
+  max-width: 14em;
+}
+.chapeau {
+  font-size: 1.15rem;
+  color: var(--doux);
+  max-width: 38em;
+  margin: 0 0 36px;
+}
+
+/* les trois compteurs */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 2px solid var(--encre);
+  max-width: 820px;
+}
+.chiffre { padding: 20px 28px 8px 0; }
+.chiffre + .chiffre { padding-left: 28px; border-left: 1px solid var(--trait); }
+.chiffre strong {
+  display: block;
+  font-variation-settings: "wdth" 120;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--couleur);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+}
+.chiffre span { color: var(--doux); }
+
+/* ---------- les deux panneaux ---------- */
+main { max-width: 1320px; margin: 0 auto; padding: 24px 32px 0; }
+
+.deux-panneaux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-#carte {
-  flex: 1.2;
+.panneau {
+  position: relative;
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  padding: 28px 28px 20px;
 }
-#panneau {
-  flex: 1;
-}
-.region {
-  fill: #f1f0eb;
-  stroke: #999;
-  stroke-width: 0.8;
-}
-#carte svg {
-  width: 100%;
-  max-height: 85vh;   /* jamais plus haut que 85 % de la fenêtre */
-}
-.site {
-  stroke: white;       /* un liseré blanc pour distinguer les points qui se touchent */
-  stroke-width: 0.8;
-  fill-opacity: 0.9;
-}
-.compteurs {
-  display: flex;
-  gap: 32px;
-  margin: 8px 0 24px;
-}
-.nombre {
-  font-size: 36px;
+.numero {
+  position: absolute;
+  top: -1px; left: -1px;
+  margin: 0;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  background: var(--encre);
+  color: white;
   font-weight: 700;
 }
-.legende-compteur, .petit {
-  font-size: 13px;
-  color: #666;
+h2 {
+  font-variation-settings: "wdth" 112;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 8px 0 6px;
 }
-h3 {
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-#panneau svg {
-  width: 100%;
-  max-width: 480px;
-}
-/* boutons de filtre */
-.filtres { display: flex; gap: 8px; margin-bottom: 16px; }
-.filtres button {
-  border: 2px solid var(--couleur);
-  background: white;
-  border-radius: 20px;
-  padding: 5px 14px;
-  cursor: pointer;
-  font-size: 14px;
-}
-.filtres button[aria-pressed="false"] { opacity: 0.4; }
-.pastille {
-  display: inline-block;
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: var(--couleur);
-  margin-right: 6px;
-}
-.masque { display: none; }
+.aide { color: var(--doux); margin: 0 0 16px; font-size: 0.95rem; }
 
-/* infobulle */
-#infobulle {
-  position: absolute;
-  background: white;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 13px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  pointer-events: none;   /* la souris passe à travers */
-  max-width: 260px;
+.panneau svg { width: 100%; height: auto; display: block; }
+
+/* la légende des barres */
+.legende { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; white-space: nowrap; }
+.legende i { display: inline-block; width: 12px; height: 12px; }
+.carre-existant { background: var(--existant); }
+.carre-projet { background: var(--projet); }
+
+/* ---------- les filtres ---------- */
+.filtres { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.filtres button {
+  font: inherit; font-weight: 600; font-size: 0.9rem;
+  padding: 6px 16px; border-radius: 999px;
+  border: 2px solid var(--couleur); background: white; color: var(--encre);
+  cursor: pointer; transition: background 0.2s;
+}
+.filtres button:hover { background: #f2f5f9; }
+.filtres button[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
+
+/* ---------- la carte ---------- */
+.region {
+  fill: #e2e7ee;
+  stroke: white;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;   /* les contours restent fins même zoomés */
 }
 .site {
-  stroke: white;
+  stroke: white;                       /* un liseré blanc pour distinguer les points qui se touchent */
   stroke-width: 0.8;
   fill-opacity: 0.9;
   vector-effect: non-scaling-stroke;   /* le liseré garde la même épaisseur à l'écran, même zoomé */
 }
-
-.region {
-  vector-effect: non-scaling-stroke;   /* les contours restent fins même zoomés */
+.cable { cursor: pointer; }
+.cable circle {                        /* arrivée de câbles sous-marins, dessinée sous les sites */
+  fill: var(--cable);
+  fill-opacity: 0.22;
+  stroke: var(--cable);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
 }
-.barre-region.choisie text { font-weight: 700; }
-.barre-region:hover rect { opacity: 0.8; }
+.cable.choisi circle { fill-opacity: 0.5; stroke-width: 2.5; }
+.cable text {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #8a5608;                       /* ambre foncé, plus lisible */
+  stroke: white; stroke-width: 3; paint-order: stroke;
+}
+.masque { display: none; }             /* statut décoché */
+.constat {
+  margin: 20px 0 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--cable);
+  background: var(--carte);
+}
+#fiche-cables { padding: 14px 18px; background: var(--carte); border: 1px solid var(--trait); margin-top: 12px; }
+#fiche-cables p { margin: 0; color: var(--doux); }
+#fiche-cables h3 { font-variation-settings: "wdth" 112; font-size: 1.1rem; margin: 0 0 10px; }
+#fiche-cables ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; font-size: 0.92rem; }
+#fiche-cables li { break-inside: avoid; margin-bottom: 8px; color: var(--doux); }
+#fiche-cables li strong { color: var(--encre); }
+.note { margin: 10px 0 0; color: var(--doux); font-size: 0.85rem; }
+
+/* ---------- les barres par région ---------- */
+svg text { font-family: "Archivo", system-ui, sans-serif; }
+.axe text { font-size: 13px; fill: var(--doux); }
+.axe path, .axe line { stroke: var(--trait); }
+.nom-region { font-size: 14px; font-weight: 600; fill: var(--encre); }
+.total { font-size: 13px; fill: var(--doux); font-variant-numeric: tabular-nums; }
+.barre-region { cursor: pointer; }
+.barre-region:hover .nom-region { text-decoration: underline; }
+.barre-region .fond { fill: transparent; }   /* toute la ligne est cliquable */
+.barre-region.choisie .fond { fill: var(--fond); }
+.barre-region.choisie .nom-region { font-weight: 800; }
+
+/* ---------- l'infobulle ---------- */
+#infobulle {
+  position: absolute;
+  pointer-events: none;   /* la souris passe à travers */
+  background: var(--encre);
+  color: white;
+  border-radius: 4px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 20px rgb(20 33 61 / 0.25);
+  font-size: 14px;
+  max-width: 300px;
+  z-index: 10;
+}
+#infobulle .petit { color: var(--trait); font-size: 12px; }
+
+/* ---------- l'échelle suivante ---------- */
+.suite {
+  display: block;
+  margin: 56px 0 0;
+  padding: 28px 0;
+  border-top: 2px solid var(--encre);
+  border-bottom: 1px solid var(--trait);
+  text-decoration: none;
+}
+.suite-lieu { display: block; color: var(--doux); font-size: 0.9rem; }
+.suite-titre {
+  font-variation-settings: "wdth" 120;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+}
+.suite:hover .suite-titre { color: var(--bleu); }
+
+footer {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  font-size: 0.88rem;
+  color: var(--doux);
+}
+footer p { margin: 0 0 6px; max-width: 60em; }
+
+/* ---------- petits écrans ---------- */
+@media (max-width: 900px) {
+  .deux-panneaux { grid-template-columns: 1fr; }
+  #fiche-cables ul { columns: 1; }
+}
+@media (max-width: 560px) {
+  .barre, .ouverture, main, footer { padding-left: 18px; padding-right: 18px; }
+  .chiffres { grid-template-columns: 1fr; }
+  .chiffre + .chiffre { padding-left: 0; border-left: none; border-top: 1px solid var(--trait); }
+  .panneau { padding: 28px 16px 16px; }
+}
+
+/* pas d'animation si l'utilisateur le demande à son système */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

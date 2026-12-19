@@ -33,7 +33,7 @@ a:focus-visible, button:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 32px;
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 18px 32px;
   font-size: 0.9rem;
@@ -51,7 +51,7 @@ a:focus-visible, button:focus-visible {
 
 /* ---------- l'ouverture ---------- */
 .ouverture {
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 56px 32px 24px;
 }
@@ -101,7 +101,7 @@ h1 {
 .chiffre span { color: var(--doux); }
 
 /* ---------- les deux panneaux ---------- */
-main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 0; }
+main { max-width: 1320px; margin: 0 auto; padding: 24px 32px 0; }
 
 .deux-panneaux {
   display: grid;
@@ -185,16 +185,13 @@ svg text { font-family: "Archivo", system-ui, sans-serif; }
 
 #boutons-sources { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 #boutons-sources button {
-  display: flex; align-items: center; gap: 8px;
   font: inherit; font-weight: 600; font-size: 0.9rem;
   padding: 6px 16px; border-radius: 999px;
   border: 2px solid var(--couleur); background: white; color: var(--encre);
   cursor: pointer; transition: background 0.2s;
 }
 #boutons-sources button:hover { background: #f2f5f9; }
-#boutons-sources button .pastille { width: 12px; height: 12px; border-radius: 50%; background: var(--couleur); }
 #boutons-sources button[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
-#boutons-sources button[aria-pressed="false"] .pastille { background: white; border: 2px solid var(--couleur); }
 
 /* ---------- pourquoi un tel écart ---------- */
 .pourquoi { margin-top: 56px; }
@@ -214,8 +211,7 @@ svg text { font-family: "Archivo", system-ui, sans-serif; }
   font-variant-numeric: tabular-nums;
 }
 .perimetre .valeur small { font-size: 0.9rem; font-weight: 600; color: var(--doux); margin-left: 4px; }
-.perimetre .qui { font-weight: 700; margin: 10px 0 4px; display: flex; align-items: center; gap: 8px; }
-.perimetre .qui::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--couleur); }
+.perimetre .qui { font-weight: 700; margin: 10px 0 4px; }
 .perimetre p { margin: 0; color: var(--doux); font-size: 0.92rem; }
 /* une barre qui montre la taille relative du chiffre */
 .perimetre .jauge { height: 4px; background: #e3e8ef; margin: 12px 0 0; }
@@ -239,7 +235,7 @@ svg text { font-family: "Archivo", system-ui, sans-serif; }
 .suite:hover .suite-titre { color: var(--bleu); }
 
 footer {
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 28px 32px 48px;
   font-size: 0.88rem;

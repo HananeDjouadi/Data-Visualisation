@@ -16,6 +16,7 @@
       --existant: #9a9a9a;   /* mêmes couleurs que les maquettes */
       --projet: #2f6fd6;
       --opposition: #c0392b;
+      --largeur: 1320px;     /* largeur maximale de la page */
     }
 
     * { box-sizing: border-box; }
@@ -39,27 +40,27 @@
     .ouverture {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-      gap: 40px;
+      gap: 56px;
       align-items: center;
-      max-width: 1200px;
+      max-width: var(--largeur);
       margin: 0 auto;
-      padding: 56px 32px 40px;
-      min-height: 92vh;
+      padding: 24px 32px;
+      min-height: min(100vh, 1000px);     /* l'ouverture remplit l'écran, sans s'étirer sur les très hauts */
     }
 
     h1 {
       font-variation-settings: "wdth" 125;
       font-weight: 800;
-      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-size: clamp(2.4rem, 4.4vw, 4.3rem);
       line-height: 1.02;
       letter-spacing: -0.02em;
       margin: 0 0 28px;
     }
 
     .chapeau {
-      font-size: 1.15rem;
+      font-size: clamp(1.1rem, 1.3vw, 1.3rem);
       color: var(--doux);
-      max-width: 34em;
+      max-width: 32em;
       margin: 0 0 32px;
     }
 
@@ -76,7 +77,7 @@
     .commencer:hover { background: var(--projet); }
 
     .carte-vivante { position: relative; margin: 0; }
-    .carte-vivante svg { width: 100%; height: auto; max-height: 78vh; display: block; }
+    .carte-vivante svg { width: 100%; height: auto; max-height: max(340px, calc(100vh - 130px)); display: block; }   /* la place des compteurs est gardée dessous */
     .region { fill: #e2e7ee; stroke: #fff; stroke-width: 1; }
 
     .site { stroke: var(--fond); stroke-width: 0.6; }
@@ -85,8 +86,10 @@
     .compteur {
       display: flex;
       flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
       gap: 6px 28px;
-      margin-top: 8px;
+      margin-top: 12px;
       font-size: 0.95rem;
       color: var(--doux);
     }
@@ -96,13 +99,18 @@
       font-weight: 700;
       margin-right: 6px;
       font-variant-numeric: tabular-nums;
+      display: inline-block;
+      min-width: 3ch;          /* la place de 3 chiffres est gardée : rien ne bouge pendant l'animation */
+      text-align: right;
     }
+    .compteur .opposition strong { min-width: 2ch; }
     .compteur .existant strong { color: #6f6f6f; }
     .compteur .projet strong { color: var(--projet); }
     .compteur .opposition strong { color: var(--opposition); }
 
     .revoir {
-      margin-top: 14px;
+      display: block;
+      margin: 12px auto 0;     /* toujours sur sa propre ligne, centré */
       background: none;
       border: 1px solid var(--trait);
       color: var(--doux);
@@ -116,7 +124,7 @@
 
     /* ---------- le parcours : de la France au port de Marseille ---------- */
     .parcours {
-      max-width: 1200px;
+      max-width: var(--largeur);
       margin: 0 auto;
       padding: 40px 32px 72px;
     }
@@ -182,7 +190,7 @@
     /* ---------- le pied de page ---------- */
     footer {
       border-top: 1px solid var(--trait);
-      max-width: 1200px;
+      max-width: var(--largeur);
       margin: 0 auto;
       padding: 28px 32px 48px;
       font-size: 0.88rem;
@@ -206,7 +214,7 @@
 
   <header class="ouverture">
     <div>
-      <h1>L'IA a besoin de courant. Le réseau suit-il ?</h1>
+      <h1>L'IA a besoin de courant. Le réseau <span style="white-space: nowrap">suit-il ?</span></h1>
       <p class="chapeau">
         Chaque modèle d'IA tourne dans un data center, et ces bâtiments se multiplient en France.
         Nous avons rassemblé les données pour voir ce qu'ils pèsent sur l'électricité,
@@ -269,7 +277,7 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script>
     // ---------- la carte qui s'allume ----------
-    const largeur = 600, hauteur = 600;
+    const largeur = 600, hauteur = 550;   // le format de la France, sans vide en haut ni en bas
     const couleurs = { existant: "#9a9a9a", projet: "#2f6fd6", opposition: "#c0392b" };
     const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

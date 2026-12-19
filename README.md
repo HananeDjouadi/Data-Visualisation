@@ -70,6 +70,8 @@ dataviz/
 | `estimations_2024.csv` | L'estimation 2024 de chaque source, avec sa fourchette et son périmètre |
 | `consommation_historique.csv` | La consommation mesurée des années passées |
 | `scenarios.csv` | Les scénarios publiés pour 2030 et 2035 |
+| `atterrissements.csv` | Les points d'arrivée des câbles sous-marins en France (relevés sur TeleGeography) |
+| `cables_pays.csv` | Les pays reliés par chaque câble sous-marin |
 | `puissances.csv`, `eau_marseille.csv` | Les données du port de Marseille |
 
 ### Reproduire le nettoyage
@@ -82,6 +84,7 @@ python scripts/nettoyage.py
 python scripts/fusion_rte_regions.py
 python scripts/consommation_historique.py
 python scripts/fusion_eau_marseille.py
+python scripts/pays_cables.py
 ```
 
 ### Choix et limites
