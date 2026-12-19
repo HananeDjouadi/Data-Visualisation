@@ -31,12 +31,13 @@ function cacherInfobulle() {
 Promise.all([
   d3.csv("data/estimations_2024.csv", d3.autoType),
   d3.csv("data/consommation_historique.csv", d3.autoType),
-  d3.csv("data/scenarios.csv", d3.autoType)
-]).then(([estimations, passe, futur]) => {
+  d3.csv("data/scenarios.csv", d3.autoType),
+  d3.csv("data/regions_rte.csv", d3.autoType)
+]).then(([estimations, passe, futur, regions]) => {
   remplirChiffres(estimations, futur);
   remplirPerimetres(estimations);
   dessinerGauche(estimations);
-  const majZone = dessinerDroite(estimations, passe, futur);
+  const majZone = dessinerDroite(estimations, passe, futur, regions);
   creerInteractions(estimations, futur, majZone);
 });
 
@@ -198,7 +199,7 @@ function dessinerGauche(estimations) {
 
 
 // ---------- PANNEAU DROITE : le passé mesuré, puis les scénarios jusqu'en 2035 ----------
-function dessinerDroite(estimations, passe, futur) {
+function dessinerDroite(estimations, passe, futur, regions) {
   const largeur = 560, hauteur = 360;
   const marge = { haut: 24, droite: 110, bas: 40, gauche: 44 };   // à droite : la place des noms
 
@@ -260,6 +261,33 @@ function dessinerDroite(estimations, passe, futur) {
     .attr("x", x(2024) + 5).attr("y", marge.haut + 12)
     .attr("font-size", 12).attr("fill", "#5a6478")
     .text("aujourd'hui");
+
+  // Des repères pour comprendre les TWh : la consommation électrique totale d'une région
+  // aujourd'hui (RTE, fichier regions_rte.csv). Une ligne grise horizontale par région.
+  const REGIONS_REPERES = ["Bretagne", "Île-de-France"];
+  const reperes = regions
+    .filter(d => REGIONS_REPERES.includes(d.region))
+    .map(d => ({ region: d.region, annee: d.annee_rte, twh: d.conso_rte_gwh / 1000 }));
+
+  const groupeReperes = svg.append("g").attr("class", "reperes");
+  groupeReperes.selectAll("line")
+    .data(reperes)
+    .join("line")
+      .attr("x1", marge.gauche).attr("x2", x(2035))
+      .attr("y1", d => y(d.twh)).attr("y2", d => y(d.twh))
+      .attr("stroke", "#9aa3b2")
+      .attr("stroke-width", 1.5)
+      .attr("stroke-dasharray", "1,4")
+      .attr("stroke-linecap", "round");
+  groupeReperes.selectAll("text")
+    .data(reperes)
+    .join("text")
+      .attr("x", marge.gauche + 6)
+      .attr("y", d => y(d.twh) - 6)
+      .attr("font-size", 12)
+      .attr("fill", "#5a6478")
+      .attr("stroke", "white").attr("stroke-width", 4).attr("paint-order", "stroke")   // un liseré blanc pour rester lisible
+      .text(d => `${d.region} en ${d.annee} : ${nombre(d.twh)} TWh`);
 
   // Tout ce qui suit est dessiné dans un groupe « découpé » : le rectangle de découpe
   // s'élargit de gauche à droite, et les courbes se dessinent comme si le temps avançait.

@@ -140,6 +140,7 @@ h2 {
 .trait-plein { border-top: 3px solid var(--encre); }
 .trait-pointille { border-top: 2.5px dashed var(--doux); }
 .carre-zone { height: 12px; background: #dfe6f5; }
+.trait-repere { border-top: 2px dotted #9aa3b2; }
 
 /* ---------- les graphiques ---------- */
 svg text { font-family: "Archivo", system-ui, sans-serif; }
