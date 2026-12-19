@@ -15,6 +15,12 @@ const infobulle = d3.select("#infobulle");
 d3.formatDefaultLocale({ decimal: ",", thousands: " ", grouping: [3], currency: ["", " €"] });
 const nombre = d3.format(".1f");
 
+// Consommation électrique de toute la France en 2024 (RTE), en TWh.
+// Remplie au chargement depuis data/france_rte.csv ; sert à écrire « soit x % de la France ».
+let consoFrance = null;
+let anneeFrance = null;
+const pourcent = twh => `${nombre(100 * twh / consoFrance)} %`;
+
 // si l'utilisateur a demandé « moins d'animations » à son système, on dessine directement
 const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const duree = sansAnimation ? 0 : 900;
@@ -32,8 +38,11 @@ Promise.all([
   d3.csv("data/estimations_2024.csv", d3.autoType),
   d3.csv("data/consommation_historique.csv", d3.autoType),
   d3.csv("data/scenarios.csv", d3.autoType),
-  d3.csv("data/regions_rte.csv", d3.autoType)
-]).then(([estimations, passe, futur, regions]) => {
+  d3.csv("data/regions_rte.csv", d3.autoType),
+  d3.csv("data/france_rte.csv", d3.autoType)
+]).then(([estimations, passe, futur, regions, france]) => {
+  consoFrance = france[0].conso_rte_gwh / 1000;
+  anneeFrance = france[0].annee;
   remplirChiffres(estimations, futur);
   remplirPerimetres(estimations);
   dessinerGauche(estimations);
@@ -50,8 +59,10 @@ function remplirChiffres(estimations, futur) {
 
   compter("#ecart-2024", max24 / min24);
   compter("#ecart-2035", max35 / min35);
-  d3.select("#texte-2024").text(`d'écart entre les sources pour 2024 : de ${nombre(min24)} à ${nombre(max24)} TWh`);
-  d3.select("#texte-2035").text(`d'écart entre les scénarios pour 2035 : de ${nombre(min35)} à ${nombre(max35)} TWh`);
+  d3.select("#texte-2024").html(`d'écart entre les sources pour 2024 : de ${nombre(min24)} à ${nombre(max24)} TWh,
+    soit <b>${pourcent(min24)} à ${pourcent(max24)}</b> de l'électricité consommée en France`);
+  d3.select("#texte-2035").html(`d'écart entre les scénarios pour 2035 : de ${nombre(min35)} à ${nombre(max35)} TWh,
+    soit <b>${pourcent(min35)} à ${pourcent(max35)}</b> de la consommation française actuelle`);
 }
 
 // le chiffre monte de ×1 jusqu'à sa valeur, comme un compteur
@@ -77,6 +88,8 @@ function remplirPerimetres(estimations) {
   colonnes.append("div").attr("class", "valeur")
     .html(d => `${nombre(d.valeur)}<small>TWh</small>`);
   colonnes.append("div").attr("class", "qui").text(d => d.source);
+  colonnes.append("div").attr("class", "part")
+    .text(d => `soit ${pourcent(d.valeur)} de l'électricité française`);
   colonnes.append("p").text(d => d.perimetre);
   colonnes.append("div").attr("class", "jauge")
     .append("span").style("width", d => `${100 * d.valeur / plusGrand}%`);
@@ -166,7 +179,8 @@ function dessinerGauche(estimations) {
     .style("cursor", "pointer")
     .on("mousemove", (evenement, d) => montrerInfobulle(evenement, `
       <strong>${d.source} · 2024</strong><br>
-      ${d.min !== null ? `${nombre(d.min)} à ${nombre(d.max)} TWh` : `≈ ${nombre(d.valeur)} TWh`}<br>
+      ${d.min !== null ? `${nombre(d.min)} à ${nombre(d.max)} TWh` : `≈ ${nombre(d.valeur)} TWh`}
+      (${pourcent(d.valeur)} de la consommation française)<br>
       <span class="petit">Périmètre : ${d.perimetre}<br>Source : ${d.reference}</span>`))
     .on("mouseleave", cacherInfobulle)
     .transition().delay((d, i) => sansAnimation ? 0 : i * 120).duration(duree).ease(d3.easeCubicOut)
@@ -346,6 +360,7 @@ function dessinerDroite(estimations, passe, futur, regions) {
       .on("mousemove", (evenement, d) => montrerInfobulle(evenement, `
         <strong>${d.source} · ${d.annee}</strong><br>
         Scénario « ${d.scenario} » : ${nombre(d.twh)} TWh<br>
+        soit ${pourcent(d.twh)} de la consommation française de ${anneeFrance}<br>
         <span class="petit">Source : ${d.reference}</span>`))
       .on("mouseleave", cacherInfobulle);
 

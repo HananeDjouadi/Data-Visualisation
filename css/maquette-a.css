@@ -213,6 +213,8 @@ svg text { font-family: "Archivo", system-ui, sans-serif; }
 .perimetre .valeur small { font-size: 0.9rem; font-weight: 600; color: var(--doux); margin-left: 4px; }
 .perimetre .qui { font-weight: 700; margin: 10px 0 4px; }
 .perimetre p { margin: 0; color: var(--doux); font-size: 0.92rem; }
+.perimetre .part { font-weight: 600; font-size: 0.92rem; margin: 0 0 6px; }
+.chiffre b { color: var(--encre); }
 /* une barre qui montre la taille relative du chiffre */
 .perimetre .jauge { height: 4px; background: #e3e8ef; margin: 12px 0 0; }
 .perimetre .jauge span { display: block; height: 100%; background: var(--couleur); }

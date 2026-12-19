@@ -19,6 +19,15 @@ rte = rte.rename(columns={"code_insee_region": "code_region",
                           "consommation_brute_electricite_rte": "conso_rte_gwh"})
 assert len(rte) == 13, f"{len(rte)} régions RTE en {ANNEE}, 13 attendues"
 
+# Total France métropolitaine (13 régions, Corse comprise) : sert de référence
+# dans la maquette A pour exprimer les TWh en % de la consommation française.
+france = pd.DataFrame([{"annee": ANNEE,
+                        "conso_rte_gwh": int(rte["conso_rte_gwh"].sum()),
+                        "nb_regions": len(rte),
+                        "perimetre": "France métropolitaine, 13 régions"}])
+france.to_csv("data/france_rte.csv", index=False)
+print(f"France {ANNEE} : {france.conso_rte_gwh[0] / 1000:.1f} TWh")
+
 # 2. Code région de chaque nom de région, lu dans sites.geojson
 with open("data/sites.geojson", encoding="utf-8") as f:
     props = [ft["properties"] for ft in json.load(f)["features"]]
