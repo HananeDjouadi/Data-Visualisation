@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marseille : data centers et quais se disputent le même réseau · L'IA a besoin de courant</title>
+  <!-- même police que la page d'accueil et la maquette A -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/maquette-c.css?v=2">
+</head>
+<body>
+
+  <!-- la barre du haut : retour à l'accueil et position dans le parcours -->
+  <nav class="barre" aria-label="Parcours">
+    <a href="index.html" class="retour">← L'IA a besoin de courant</a>
+    <ol class="fil">
+      <li><a href="maquette-a.html">La France</a></li>
+      <li><a href="maquette-b.html">Les régions</a></li>
+      <li class="ici" aria-current="page">Le port de Marseille</li>
+    </ol>
+  </nav>
+
+  <!-- l'ouverture : la question et les deux chiffres à retenir -->
+  <header class="ouverture">
+    <p class="sur-titre">Échelle 3 sur 3 · Le port de Marseille</p>
+    <h1>Marseille&nbsp;: data centers et quais se disputent le même réseau</h1>
+    <p class="chapeau">
+      Au bord du port, là où arrivent les câbles sous-marins, Digital Realty a construit cinq data centers.
+      Au même endroit, le port branche les paquebots à l'électricité pour qu'ils coupent leurs moteurs.
+      La question n'est donc pas seulement «&nbsp;combien consomme un data center&nbsp;?&nbsp;», mais&nbsp;:
+      <strong>avec la même puissance, que pourrait-on brancher d'autre&nbsp;?</strong>
+    </p>
+    <!-- les deux chiffres sont calculés à partir des CSV (voir remplirChiffres dans le JS) -->
+    <div class="chiffres">
+      <div class="chiffre">
+        <strong id="chiffre-paquebots">…</strong>
+        <span id="texte-paquebots">paquebots à quai&nbsp;: la même puissance que le data center MRS5</span>
+      </div>
+      <div class="chiffre">
+        <strong id="chiffre-bus">…</strong>
+        <span id="texte-bus">bus électriques en recharge en même temps</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- les trois blocs de la maquette du cadrage, côte à côte -->
+    <div class="trois-blocs">
+
+      <!-- 1. le plan du port (idée 7) -->
+      <section class="panneau">
+        <p class="numero">1</p>
+        <h2>Le port de Marseille&nbsp;: data centers et quais côte à côte</h2>
+        <p class="aide">Survolez un bâtiment pour voir sa puissance, sa date de mise en service et son eau estimée. Cliquez dessus pour le comparer aux bateaux.</p>
+        <div id="plan-port"></div>
+        <p class="note">Schéma simplifié. Les data centers et les quais tirent sur le même réseau électrique local, chacun par son propre poste&nbsp;: le poste des quais a été construit pour les paquebots.</p>
+      </section>
+
+      <!-- 2. la jauge (idée 8) -->
+      <section class="panneau">
+        <p class="numero">2</p>
+        <h2>La capacité du port est-elle saturée&nbsp;?</h2>
+        <p class="aide">Cochez ou décochez un usage&nbsp;: il entre ou sort de la jauge. La ligne rouge est la capacité électrique du port.</p>
+        <div id="cases-usages" role="group" aria-label="Usages à brancher"></div>
+        <div id="jauge"></div>
+        <p class="titre-curseur">Capacité du port&nbsp;:</p>
+        <div id="curseur-capacite" class="curseur" role="group" aria-label="Choisir la capacité du port"></div>
+        <!-- le message « ça dépasse / ça tient » et la précaution de lecture, remplis par le JS -->
+        <div id="jauge-message"></div>
+      </section>
+
+      <!-- 3. les barres en MW (idée 9) et 4. l'eau -->
+      <div class="colonne">
+        <section class="panneau">
+          <p class="numero">3</p>
+          <h2>Un data center face aux bateaux</h2>
+          <div id="barres-mw"></div>
+          <p class="aide" id="phrase-paquebots"></p>
+        </section>
+
+        <section class="panneau">
+          <p class="numero">4</p>
+          <h2>Et l'eau&nbsp;?</h2>
+          <div id="eau" class="carte-eau"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 5. ajout après les retours du prof : ce que la même puissance pourrait alimenter d'autre -->
+    <section class="panneau bloc-large">
+      <p class="numero">5</p>
+      <h2>Ce que ça empêche&nbsp;: les bus électriques</h2>
+      <p class="aide">La même puissance, convertie en bus électriques de la métropole en recharge (50&nbsp;kW chacun). Choisissez un data center ici ou sur le plan.</p>
+      <div class="choix">
+        <label for="choix-site">Data center&nbsp;:</label>
+        <select id="choix-site"></select>
+      </div>
+      <div id="empeche"></div>
+      <p class="note">Il s'agit d'une équivalence de puissance, pas d'une cause&nbsp;: les sources ne disent pas qu'un data center a pris la place d'un paquebot ou d'un bus précis.</p>
+    </section>
+
+    <!-- 6. ajout après les retours du prof : pourquoi brancher les paquebots compte pour les habitants -->
+    <section class="panneau bloc-large">
+      <p class="numero">6</p>
+      <h2>Pourquoi brancher les paquebots&nbsp;?</h2>
+      <p class="aide">À quai, un paquebot qui n'est pas branché garde ses moteurs allumés et brûle du fioul lourd, à côté des quartiers Nord.</p>
+      <div id="pollution"></div>
+      <!-- les deux points de vue sur la concurrence entre data centers et quais -->
+      <div class="debat">
+        <blockquote>
+          <p>Des habitants des quartiers Nord craignent que l'électricité des data centers entre en concurrence avec l'électrification des quais.</p>
+          <cite>Comité d'intérêt de quartier (CIQ) du Nord, d'après L'ADN</cite>
+        </blockquote>
+        <blockquote>
+          <p>«&nbsp;MRS5 n'empêche pas l'électrification des quais du port.&nbsp;»</p>
+          <cite>Fabrice Coquio, Digital Realty France, dans Made in Marseille</cite>
+        </blockquote>
+      </div>
+      <p class="note">Au nord de Marseille, le réseau n'a plus de capacité disponible&nbsp;: RTE y a reçu <span id="demandes-nord">…</span>&nbsp;MW de demandes de raccordement, venant surtout du numérique.</p>
+    </section>
+
+    <a class="suite" href="index.html">
+      <span class="suite-lieu">Fin du parcours</span>
+      <span class="suite-titre">Revenir à l'accueil →</span>
+    </a>
+  </main>
+
+  <footer>
+    <p>Sources&nbsp;: Data Center Bombs (Data for Good, Hubblo, Investigate Europe, relevé du 18/12/2026, CC BY-NC 4.0) pour la puissance, l'électricité et l'eau estimées des data centers&nbsp;; Grand Port Maritime de Marseille, MedCruise, TourMaG, Clubic et Le Journal des entreprises pour la capacité du port et les paquebots&nbsp;; RTM et Automobile Propre pour les bus électriques&nbsp;; AtmoSud et Transport &amp; Environment pour la pollution des navires&nbsp;; CRE et RTE pour le réseau au nord de Marseille&nbsp;; L'ADN et Made in Marseille pour les points de vue. La référence précise de chaque chiffre est donnée dans les infobulles.</p>
+    <p>Projet de Leticia Ghilas, Hanane Djouadi et Aldjia Yennek, Master 2, Université Claude Bernard Lyon 1.</p>
+  </footer>
+
+  <!-- l'infobulle, cachée tant qu'on ne survole rien -->
+  <div id="infobulle" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="js/maquette-c.js?v=2"></script>
+</body>
+</html>
