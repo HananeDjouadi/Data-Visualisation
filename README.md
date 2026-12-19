@@ -20,6 +20,13 @@ Le site suit cette question en trois temps, du plus large au plus proche, puis y
 | [Maquette C](maquette-c.html) | Le port de Marseille | La puissance des data centers face à la capacité électrique du port, aux paquebots et aux bus électriques, et leur consommation d'eau estimée |
 | [Conclusion](conclusion.html) | Les trois échelles | La réponse à la question du titre, trois questions à poser devant un projet, et les limites de nos données |
 
+## Retours du groupe 11 (peer review)
+
+Nous avons pris en compte le document de peer review du groupe 11 :
+
+- **Réalisé :** sur la carte de la maquette B, les projets contestés sont maintenant entourés en rouge, et l'infobulle indique les oppositions qui les visent.
+- **Étudié, mais pas réalisé faute de données :** une frise des data centers par région, la part de l'IA en 2035, et l'eau et la sécheresse par région. Les raisons sont détaillées dans les [pistes d'amélioration](#pistes-damélioration).
+
 ## Ce qu'on peut faire sur chaque page
 
 ### Accueil
@@ -141,6 +148,14 @@ Ces fichiers ont été remplis à la main à partir des documents cités : `puis
 - **La puissance n'est pas la consommation.** Nos conversions en TWh supposent un fonctionnement à plein régime toute l'année : ce sont des maximums.
 - **Les câbles sous-marins ne sont qu'une partie des « backbones » d'internet.** Les liaisons terrestres ne sont pas sur la carte.
 - **La carte du collectif est une source militante,** construite à partir de sources ouvertes. Elle est datée au moment de l'export et forcément incomplète.
+
+### Pistes d'amélioration
+
+Ces idées n'ont pas été réalisées, faute de données suffisantes :
+
+- **Une frise de l'arrivée des data centers par région.** Aucun des 354 sites existants n'a de date de mise en service dans nos données, et seuls 42 projets sur 132 ont une année prévue.
+- **La part de l'IA dans la consommation de 2035.** Nos fichiers ne contiennent qu'un total par scénario. Il faudrait chercher ce détail dans les rapports de RTE, de l'ADEME et du Shift Project.
+- **L'eau et la sécheresse par région.** Nous n'avons d'estimation de l'eau que pour les sites de Marseille. Il faudrait l'estimer pour les autres régions et la croiser avec des données sur la sécheresse.
 
 ## Technologies
 
