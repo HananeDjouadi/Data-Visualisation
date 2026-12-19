@@ -44,6 +44,24 @@ function cacherInfobulle() {
   infobulle.attr("hidden", true);
 }
 
+// les liens entre oppositions et projets (remplis au chargement, voir scripts/oppositions_projets.py)
+let projetVise;       // id d'une opposition -> le projet visé (un site de la carte)
+let contestations;    // id d'un projet -> la liste des noms des oppositions et recours
+
+function preparerContestations(sitesCarte, liens) {
+  const parId = new Map(sitesCarte.map(s => [s.properties.id, s]));
+  const relies = liens.filter(l => parId.has(l.id_projet));   // sans les collectifs qui ne visent pas un projet précis
+  projetVise = new Map(relies.map(l => [l.id_opposition, parId.get(l.id_projet)]));
+  contestations = d3.group(relies, l => l.id_projet);
+}
+
+// la place d'une opposition : comme un drapeau juste au-dessus du projet visé, sinon à sa place d'origine
+function placerOpposition(s, k) {
+  const projet = projetVise.get(s.properties.id);
+  const [x, y] = projection((projet ?? s).geometry.coordinates);
+  return `translate(${x},${projet ? y - 12 / k : y}) rotate(180) scale(${1 / k})`;
+}
+
 // le contenu de l'infobulle d'un site
 function texteSite(s) {
   const p = s.properties;
@@ -51,6 +69,8 @@ function texteSite(s) {
     ${libellesStatut[p.statut] ?? p.statut}<br>
     ${p.entreprise ? "Entreprise : " + p.entreprise + "<br>" : ""}
     ${p.puissance_mw ? "Puissance : " + p.puissance_mw + " MW<br>" : ""}
+    ${contestations.has(p.id) ? `<strong>Projet contesté</strong> : ${contestations.get(p.id).map(l => l.opposition).join(", ")}<br>` : ""}
+    ${projetVise.has(p.id) ? "Projet visé : " + projetVise.get(p.id).properties.nom + "<br>" : ""}
     <span class="petit">${p.region}</span>`;
 }
 
@@ -87,14 +107,16 @@ Promise.all([
   d3.json("data/sites.geojson"),
   d3.csv("data/sites_par_region.csv", d3.autoType),
   d3.csv("data/atterrissements.csv", d3.autoType),    // les câbles sous-marins
-  d3.csv("data/cables_pays.csv")                      // les pays reliés par chaque câble
-]).then(([regions, sites, parRegion, atterrissements, cablesPays]) => {
+  d3.csv("data/cables_pays.csv"),                     // les pays reliés par chaque câble
+  d3.csv("data/oppositions_projets.csv")              // le projet visé par chaque opposition
+]).then(([regions, sites, parRegion, atterrissements, cablesPays, liens]) => {
 
   paysDuCable = new Map(cablesPays.map(c => [c.cable, enListe(c.pays)]));
 
   const sitesCarte = sites.features.filter(s =>
     s.properties.region !== "Outre-mer" && familleAffichee(s) !== null);
 
+  preparerContestations(sitesCarte, liens);
   dessinerCarte(regions, sitesCarte, atterrissements);
   ecrireConstatCables(sitesCarte, atterrissements);
   dessinerFiltres();
@@ -140,6 +162,17 @@ function dessinerCarte(regions, sitesCarte, atterrissements) {
       .on("mousemove", (evenement, s) => montrerInfobulle(evenement, texteSite(s)))
       .on("mouseleave", cacherInfobulle);
 
+  // un contour rouge autour des projets contestés
+  groupeCarte.append("g")
+    .selectAll("circle")
+    .data(sitesCarte.filter(s => contestations.has(s.properties.id)))
+    .join("circle")
+      .attr("class", "contour")
+      .attr("data-famille", "opposition")   // s'affiche et se masque avec les oppositions
+      .attr("cx", s => projection(s.geometry.coordinates)[0])
+      .attr("cy", s => projection(s.geometry.coordinates)[1])
+      .attr("r", 6);
+
   const triangle = d3.symbol(d3.symbolTriangle, 60);
 
   groupeCarte.append("g")
@@ -149,10 +182,7 @@ function dessinerCarte(regions, sitesCarte, atterrissements) {
       .attr("class", "site")
       .attr("data-famille", "opposition")
       .attr("d", triangle)
-      .attr("transform", s => {
-        const [x, y] = projection(s.geometry.coordinates);
-        return `translate(${x},${y}) rotate(180)`;
-      })
+      .attr("transform", s => placerOpposition(s, 1))
       .attr("fill", couleurs.opposition)
       .on("mousemove", (evenement, s) => montrerInfobulle(evenement, texteSite(s)))
       .on("mouseleave", cacherInfobulle);
@@ -275,7 +305,7 @@ function dessinerCompteurs(sitesCarte) {
   const compteurs = [
     { famille: "existant", texte: "sites existants" },
     { famille: "projet", texte: "projets" },
-    { famille: "opposition", texte: "oppositions et recours" }
+    { famille: "opposition", texte: `oppositions et recours, contre ${contestations.size} projets` }
   ];
 
   const un = d3.select("#compteurs").selectAll("div")
@@ -430,7 +460,7 @@ function dessinerFiltres() {
         else visibles.add(d.famille);
         d3.select(this).attr("aria-pressed", visibles.has(d.famille));
         // masquer sur la carte tous les points de cette famille
-        d3.selectAll(".site, .cable").classed("masque", function () {
+        d3.selectAll(".site, .contour, .cable").classed("masque", function () {
           return !visibles.has(this.dataset.famille);
         });
       });
@@ -445,7 +475,7 @@ function choisirRegion(nom) {
   d3.selectAll(".barre-region").classed("choisie", d => d.region === regionChoisie);
   // les autres régions et leurs sites pâlissent
   d3.selectAll(".region").classed("hors-region", f => horsRegion(f.properties.nom));
-  d3.selectAll(".site").classed("hors-region", s => horsRegion(s.properties.region));
+  d3.selectAll(".site, .contour").classed("hors-region", s => horsRegion(s.properties.region));
 
   d3.select("#retour-france").attr("hidden", regionChoisie === null ? true : null);
   zoomerSur(regionChoisie);
@@ -476,10 +506,9 @@ function zoomerSur(nomRegion) {
     .attr("stroke-width", 0.8 / k);
 
   groupeCarte.selectAll("path.site").transition().duration(duree)
-    .attr("transform", s => {
-      const [x, y] = projection(s.geometry.coordinates);
-      return `translate(${x},${y}) rotate(180) scale(${1 / k})`;
-    });
+    .attr("transform", s => placerOpposition(s, k));
+
+  groupeCarte.selectAll(".contour").transition().duration(duree).attr("r", 6 / k);
 
   groupeCarte.selectAll(".cable").transition().duration(duree)
     .attr("transform", d => `translate(${projection([d.longitude, d.latitude])}) scale(${1 / k})`);

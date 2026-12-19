@@ -39,6 +39,7 @@ Le site suit cette question en trois temps, du plus large au plus proche, puis y
 - **Afficher ou masquer** les sites existants, les projets, les oppositions et les câbles sous-marins.
 - **Changer la mesure des barres :** nombre de sites, ou puissance des projets en MW.
 - **Survoler un site** pour voir son nom, son statut, son entreprise et sa puissance quand elle est connue.
+- **Repérer les projets contestés**, entourés en rouge : l'infobulle donne les oppositions et les recours qui les visent.
 - **Cliquer sur une arrivée de câbles** pour voir les pays reliés.
 
 ### Maquette C : le port de Marseille
@@ -110,6 +111,7 @@ dataviz/
 | `atterrissements.csv` | Les points d'arrivée des câbles sous-marins en France (relevés sur TeleGeography) |
 | `cables_pays.csv` | Les pays reliés par chaque câble sous-marin |
 | `puissances.csv` | La puissance des projets, relevée à la main |
+| `oppositions_projets.csv` | Le projet visé par chaque opposition ou recours, et la distance entre les deux |
 | `eau_marseille.csv` | La puissance, l'électricité et l'eau estimées des sites marseillais |
 | `port_marseille.csv` | Les chiffres du port de Marseille, avec la source de chacun |
 
@@ -120,6 +122,7 @@ Les scripts du dossier `scripts/` produisent une partie des fichiers de `data/`.
 ```bash
 pip install pandas geopandas openpyxl
 python scripts/nettoyage.py
+python scripts/oppositions_projets.py
 python scripts/fusion_rte_regions.py
 python scripts/consommation_historique.py
 python scripts/fusion_eau_marseille.py
@@ -132,6 +135,7 @@ Ces fichiers ont été remplis à la main à partir des documents cités : `puis
 
 - **Les estimations ne sont pas des mesures.** Selon la source, la consommation actuelle des data centers en France varie d'un facteur 3,7. La maquette A montre cet écart au lieu de choisir un chiffre.
 - **Sur la carte, trois familles :** existants, projets, oppositions. Les recours en justice sont comptés avec les oppositions. Les sites « clé en main » proposés par l'État ne sont pas affichés, et 37 d'entre eux sont gardés secrets.
+- **Le lien entre une opposition et un projet est déduit :** chaque opposition est reliée au projet le plus proche (moins de 1 km), puis vérifiée d'après son nom. Un seul lien est fait à la main : le recours contre Microsoft à Petit-Landau, à 3,3 km du projet. 51 des 53 oppositions et recours ont ainsi un projet, soit 43 projets contestés sur 132. Les deux autres sont des collectifs régionaux, qui ne visent pas un projet précis.
 - **Les sites d'Outre-mer** (4 data centers) ne sont pas sur la carte de France métropolitaine.
 - **La puissance n'est connue que pour une petite partie des sites :** les points ont donc tous la même taille, et la puissance apparaît dans l'infobulle quand elle existe. Le classement des régions en MW est donc un minimum : il repose sur 63 projets sur 132.
 - **La puissance n'est pas la consommation.** Nos conversions en TWh supposent un fonctionnement à plein régime toute l'année : ce sont des maximums.

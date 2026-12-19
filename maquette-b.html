@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/maquette-b.css?v=9">
+  <link rel="stylesheet" href="css/maquette-b.css?v=10">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
       <section class="panneau">
         <p class="numero">1</p>
         <h2>La carte des sites</h2>
-        <p class="aide">Cliquez sur une région pour zoomer, survolez un site pour voir son détail. Les cercles ambre sont les arrivées de câbles sous-marins&nbsp;: plus le cercle est grand, plus il y a de câbles. Cliquez dessus pour voir les pays reliés.</p>
+        <p class="aide">Cliquez sur une région pour zoomer, survolez un site pour voir son détail. Un contour rouge entoure les projets contestés. Les cercles ambre sont les arrivées de câbles sous-marins&nbsp;: plus le cercle est grand, plus il y a de câbles. Cliquez dessus pour voir les pays reliés.</p>
         <div id="filtres" class="filtres" role="group" aria-label="Afficher ou masquer une couche de la carte"></div>
         <div id="carte"></div>
         <button id="retour-france" type="button" hidden>← Revenir à la France</button>
@@ -77,7 +77,7 @@
   </main>
 
   <footer>
-    <p>Source des sites&nbsp;: carte uMap du collectif «&nbsp;Le Nuage était sous nos pieds&nbsp;» (export du 17 décembre 2026). Les recours en justice sont comptés avec les oppositions&nbsp;; les sites «&nbsp;clé en main&nbsp;» et l'outre-mer ne sont pas affichés.</p>
+    <p>Source des sites&nbsp;: carte uMap du collectif «&nbsp;Le Nuage était sous nos pieds&nbsp;» (export du 17 décembre 2026). Les recours en justice sont comptés avec les oppositions. Chaque opposition est reliée au projet le plus proche, puis vérifiée d'après son nom&nbsp;; les sites «&nbsp;clé en main&nbsp;» et l'outre-mer ne sont pas affichés.</p>
     <p>Source des câbles&nbsp;: TeleGeography, Submarine Cable Map (consultée le 19 décembre 2026).</p>
     <p>Projet de Leticia Ghilas, Hanane Djouadi et Aldjia Yennek, Master 2, Université Claude Bernard Lyon 1.</p>
   </footer>
@@ -86,6 +86,6 @@
   <div id="infobulle" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="js/maquette-b.js?v=8"></script>
+  <script src="js/maquette-b.js?v=9"></script>
 </body>
 </html>
