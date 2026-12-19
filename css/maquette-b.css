@@ -155,13 +155,32 @@ h2 {
 .filtres button:hover { background: #f2f5f9; }
 .filtres button[aria-pressed="false"] { opacity: 0.45; border-style: dashed; }
 
+/* le choix de la mesure : un seul bouton actif, rempli en bleu nuit */
+#choix-mesure button { --couleur: var(--encre); }
+#choix-mesure button[aria-pressed="true"] { background: var(--encre); color: white; }
+#choix-mesure button[aria-pressed="false"] { opacity: 1; border-style: solid; border-color: var(--trait); }
+[hidden] { display: none !important; }
+
 /* ---------- la carte ---------- */
+#retour-france {
+  margin-top: 10px;
+  font: inherit; font-weight: 600; font-size: 0.9rem;
+  padding: 6px 14px; border: none; border-radius: 2px;
+  background: var(--encre); color: white; cursor: pointer;
+}
+#retour-france[hidden] { display: inline-block !important; visibility: hidden; }   /* invisible, mais sa place est gardée */
+#retour-france:hover { background: var(--bleu); }
 .region {
   fill: #e2e7ee;
   stroke: white;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;   /* les contours restent fins même zoomés */
+  cursor: pointer;
+  transition: fill 0.3s;
 }
+.region:hover { fill: #d3dae4; }
+.region.hors-region { fill: #f3f5f8; stroke: #d9dfe7; }   /* les régions non choisies */
+.region.hors-region:hover { fill: #e9edf2; }
 .site {
   stroke: white;                       /* un liseré blanc pour distinguer les points qui se touchent */
   stroke-width: 0.8;
@@ -177,12 +196,16 @@ h2 {
   vector-effect: non-scaling-stroke;
 }
 .cable.choisi circle { fill-opacity: 0.5; stroke-width: 2.5; }
-.cable text {
+.ville text {                          /* noms des villes, avec un contour blanc pour rester lisibles */
   font-size: 14px;
   font-weight: 700;
-  fill: #8a5608;                       /* ambre foncé, plus lisible */
+  fill: var(--encre);
   stroke: white; stroke-width: 3; paint-order: stroke;
+  pointer-events: none;                /* la souris passe à travers, vers les sites */
 }
+.ville a text { fill: var(--bleu); pointer-events: auto; }
+.ville a:hover text { text-decoration: underline; }
+.site.hors-region { opacity: 0.3; }
 .masque { display: none; }             /* statut décoché */
 .constat {
   margin: 20px 0 0;

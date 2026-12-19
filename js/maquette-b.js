@@ -62,6 +62,18 @@ const nomsCourts = {
 };
 const nomCourt = r => nomsCourts[r] ?? r;
 
+// les grandes villes, pour se repérer ; dx, dy et ancre placent le nom à côté des points
+const villes = [
+  { nom: "Paris", lon: 2.352, lat: 48.857, dx: 26, dy: 5, ancre: "start" },
+  { nom: "Lille", lon: 3.057, lat: 50.629, dx: 24, dy: -8, ancre: "start" },
+  { nom: "Strasbourg", lon: 7.752, lat: 48.573, dx: -10, dy: 18, ancre: "end" },
+  { nom: "Rennes", lon: -1.678, lat: 48.117, dx: 0, dy: -10, ancre: "middle" },
+  { nom: "Nantes", lon: -1.554, lat: 47.218, dx: 0, dy: -12, ancre: "middle" },
+  { nom: "Lyon", lon: 4.836, lat: 45.764, dx: -14, dy: 5, ancre: "end" },
+  { nom: "Bordeaux", lon: -0.579, lat: 44.838, dx: 14, dy: 5, ancre: "start" },
+  { nom: "Toulouse", lon: 1.444, lat: 43.605, dx: -12, dy: 5, ancre: "end" }
+];
+
 const svg = d3.select("#carte").append("svg")
   .attr("viewBox", [0, 0, largeur, hauteur]);
 
@@ -105,9 +117,12 @@ function dessinerCarte(regions, sitesCarte, atterrissements) {
     .data(regions.features)
     .join("path")
       .attr("class", "region")
-      .attr("d", chemin);
+      .attr("d", chemin)
+      .on("click", (evenement, f) => choisirRegion(f.properties.nom));
 
-  dessinerCables(atterrissements);   // avant les sites, pour rester dessous
+  // avant les sites, pour rester dessous et ne cacher aucun point
+  dessinerCables(atterrissements);
+  dessinerVilles(atterrissements);
 
   const ordre = { existant: 0, projet: 1, opposition: 2 };
   sitesCarte.sort((a, b) => ordre[familleAffichee(a)] - ordre[familleAffichee(b)]);
@@ -143,12 +158,39 @@ function dessinerCarte(regions, sitesCarte, atterrissements) {
       .on("mouseleave", cacherInfobulle);
 }
 
+// ---------- LES NOMS DES VILLES, dessinés sous les sites ----------
+function dessinerVilles(atterrissements) {
+  const calque = groupeCarte.append("g");
+
+  calque.selectAll("g")
+    .data(villes)
+    .join("g")
+      .attr("class", "ville")
+      .attr("transform", d => `translate(${projection([d.lon, d.lat])})`)
+    .append("text")
+      .attr("x", d => d.dx).attr("y", d => d.dy)
+      .attr("text-anchor", d => d.ancre)
+      .text(d => d.nom);
+
+  // Marseille est un lien : c'est l'étape suivante du parcours
+  const m = atterrissements.find(d => d.lieu === "Marseille");
+  calque.append("g")
+    .datum({ lon: m.longitude, lat: m.latitude })
+    .attr("class", "ville")
+    .attr("transform", d => `translate(${projection([d.lon, d.lat])})`)
+    .append("a")
+      .attr("href", "maquette-c.html")
+    .append("text")
+      .attr("y", 36)
+      .attr("text-anchor", "middle")
+      .text("Marseille : voir le port →");
+}
+
 
 // ---------- LES CÂBLES SOUS-MARINS : un cercle par point d'arrivée sur la côte ----------
 function dessinerCables(atterrissements) {
   // la surface du cercle suit le nombre de câbles en service
   const rayon = d3.scaleSqrt().domain([0, 12]).range([0, 20]);
-  const principal = d3.greatest(atterrissements, d => d.nb_cables_en_service);   // Marseille
 
   const arrivees = groupeCarte.append("g")
     .selectAll("g")
@@ -162,12 +204,6 @@ function dessinerCables(atterrissements) {
       .on("mouseleave", cacherInfobulle);
 
   arrivees.append("circle").attr("r", d => rayon(d.nb_cables_en_service));
-
-  // on écrit seulement le nom du point qui reçoit le plus de câbles
-  arrivees.filter(d => d === principal).append("text")
-    .attr("y", d => rayon(d.nb_cables_en_service) + 15)
-    .attr("text-anchor", "middle")
-    .text(d => `${d.lieu} : ${d.nb_cables_en_service} câbles`);
 }
 
 // "A; B; C" -> ["A", "B", "C"] (et une liste vide si la case est vide)
@@ -259,24 +295,50 @@ function dessinerCompteurs(sitesCarte) {
 
 
 // ---------- NOUVEAU : LES BARRES PAR RÉGION ----------
+const ecrireNombre = n => n.toLocaleString("fr-FR");
+
+// les deux mesures possibles : pour chacune, la longueur des barres et les textes
+const mesures = {
+  sites: {
+    gris: d => d.existant,
+    bleu: d => d.total_projets,
+    texte: d => d.existant + d.total_projets,
+    margeDroite: 40,
+    titre: liste => {
+      const premiere = d3.greatest(liste, d => d.existant);
+      const part = premiere.existant / d3.sum(liste, d => d.existant);
+      return `${premiere.region} : ${Math.round(100 * part)} % des sites existants`;
+    },
+    note: () => ""
+  },
+  puissance: {
+    gris: () => 0,   // la puissance des sites existants n'est pas connue
+    bleu: d => d.mw_projets_connus,
+    texte: d => d.nb_projets_avec_mw === 0
+      ? `inconnue (0 projet sur ${d.total_projets})`
+      : `${ecrireNombre(d.mw_projets_connus)} MW (${d.nb_projets_avec_mw} projet${d.nb_projets_avec_mw > 1 ? "s" : ""} sur ${d.total_projets})`,
+    margeDroite: 185,
+    titre: liste => {
+      const premiere = d3.greatest(liste, d => d.mw_projets_connus);
+      return `${premiere.region} : ${ecrireNombre(premiere.mw_projets_connus)} MW en projet, au moins`;
+    },
+    note: liste => `Ces valeurs sont des minimums : la puissance est connue pour ${d3.sum(liste, d => d.nb_projets_avec_mw)} projets sur ${d3.sum(liste, d => d.total_projets)},
+      et le classement pourrait changer. Les projets dont on connaît seulement la capacité de raccordement au réseau ne sont pas comptés.`
+  }
+};
+
 function dessinerBarres(parRegion) {
   const l = 560, h = 600;
-  const marge = { haut: 10, droite: 40, bas: 30, gauche: 170 };
-
-  // de la région qui a le plus de sites à celle qui en a le moins
-  parRegion.sort((a, b) => (b.existant + b.total_projets) - (a.existant + a.total_projets));
+  const marge = { haut: 10, bas: 30, gauche: 170 };
 
   const svgB = d3.select("#barres").append("svg")
     .attr("viewBox", [0, 0, l, h]);
 
-  const x = d3.scaleLinear()
-    .domain([0, d3.max(parRegion, d => d.existant + d.total_projets)]).nice()
-    .range([marge.gauche, l - marge.droite]);
-
+  const x = d3.scaleLinear();
   const y = d3.scaleBand()
-    .domain(parRegion.map(d => d.region))
     .range([marge.haut, h - marge.bas])
-    .padding(0.25);
+    .padding(0.25)
+    .domain(parRegion.map(d => d.region));
 
   // une ligne par région
   const lignes = svgB.append("g")
@@ -284,15 +346,8 @@ function dessinerBarres(parRegion) {
     .data(parRegion)
     .join("g")
       .attr("class", "barre-region")
-      .attr("data-region", d => d.region)   // servira au clic de l'étape 4
-      .attr("transform", d => `translate(0,${y(d.region)})`);
-
-    lignes
-        .on("click", (evenement, d) => {
-        // 1er clic : on zoome sur la région ; 2e clic sur la même : retour à la France
-        regionChoisie = (regionChoisie === d.region) ? null : d.region;
-        lignes.classed("choisie", r => r.region === regionChoisie);
-        zoomerSur(regionChoisie); });
+      .attr("data-region", d => d.region)
+      .on("click", (evenement, d) => choisirRegion(d.region));
 
   // un fond sur toute la ligne : il agrandit la zone cliquable et marque la région choisie
   lignes.append("rect")
@@ -310,33 +365,46 @@ function dessinerBarres(parRegion) {
     .attr("class", "nom-region")
     .text(d => nomCourt(d.region));
 
-  // la barre grise : les existants
-  lignes.append("rect")
-    .attr("x", x(0))
-    .attr("width", d => x(d.existant) - x(0))
-    .attr("height", y.bandwidth())
-    .attr("fill", couleurs.existant);
-
-  // la barre bleue : les projets, posée juste après la grise
-  lignes.append("rect")
-    .attr("x", d => x(d.existant))
-    .attr("width", d => x(d.existant + d.total_projets) - x(d.existant))
-    .attr("height", y.bandwidth())
-    .attr("fill", couleurs.projet);
-
-  // le total au bout de la barre
-  lignes.append("text")
-    .attr("x", d => x(d.existant + d.total_projets) + 5)
-    .attr("y", y.bandwidth() / 2)
-    .attr("dy", "0.35em")
-    .attr("class", "total")
-    .text(d => d.existant + d.total_projets);
+  // la barre grise (les existants), la barre bleue (les projets) et le total au bout
+  const gris = lignes.append("rect").attr("x", marge.gauche).attr("width", 0)
+    .attr("height", y.bandwidth()).attr("fill", couleurs.existant);
+  const bleu = lignes.append("rect").attr("x", marge.gauche).attr("width", 0)
+    .attr("height", y.bandwidth()).attr("fill", couleurs.projet);
+  const total = lignes.append("text").attr("class", "total").attr("x", marge.gauche)
+    .attr("y", y.bandwidth() / 2).attr("dy", "0.35em");
 
   // l'axe du bas
-  svgB.append("g")
+  const axe = svgB.append("g")
     .attr("class", "axe")
-    .attr("transform", `translate(0,${h - marge.bas})`)
-    .call(d3.axisBottom(x).ticks(5));
+    .attr("transform", `translate(0,${h - marge.bas})`);
+
+  // dessine une mesure : on recalcule les échelles, puis les barres glissent à leur nouvelle place
+  function montrerMesure(nom, duree) {
+    const m = mesures[nom];
+    const somme = d => m.gris(d) + m.bleu(d);
+    const liste = [...parRegion].sort((a, b) => somme(b) - somme(a));   // de la plus grande à la plus petite
+
+    x.domain([0, d3.max(liste, somme)]).nice().range([marge.gauche, l - m.margeDroite]);
+    y.domain(liste.map(d => d.region));
+
+    lignes.transition().duration(duree).attr("transform", d => `translate(0,${y(d.region)})`);
+    gris.transition().duration(duree).attr("width", d => x(m.gris(d)) - x(0));
+    bleu.transition().duration(duree)
+      .attr("x", d => x(m.gris(d)))
+      .attr("width", d => x(somme(d)) - x(m.gris(d)));
+    total.text(m.texte).transition().duration(duree).attr("x", d => x(somme(d)) + 5);
+    axe.transition().duration(duree).call(d3.axisBottom(x).ticks(nom === "sites" ? 5 : 3).tickFormat(ecrireNombre));
+
+    d3.select("#titre-barres").text(m.titre(parRegion));
+    d3.select("#note-barres").text(m.note(parRegion)).attr("hidden", nom === "sites" ? true : null);
+    d3.select("#legende-existants").attr("hidden", nom === "sites" ? null : true);
+    boutons.attr("aria-pressed", function () { return this.dataset.mesure === nom; });
+  }
+
+  const boutons = d3.selectAll("#choix-mesure button")
+    .on("click", function () { montrerMesure(this.dataset.mesure, sansAnimation ? 0 : 750); });
+
+  montrerMesure("sites", 0);
 }
 
 function dessinerFiltres() {
@@ -368,6 +436,24 @@ function dessinerFiltres() {
       });
 }
 
+// ---------- LE CHOIX D'UNE RÉGION : le même pour un clic sur la carte ou sur une barre ----------
+function choisirRegion(nom) {
+  // 1er clic : on zoome sur la région ; 2e clic sur la même : retour à la France
+  regionChoisie = (regionChoisie === nom) ? null : nom;
+  const horsRegion = r => regionChoisie !== null && r !== regionChoisie;
+
+  d3.selectAll(".barre-region").classed("choisie", d => d.region === regionChoisie);
+  // les autres régions et leurs sites pâlissent
+  d3.selectAll(".region").classed("hors-region", f => horsRegion(f.properties.nom));
+  d3.selectAll(".site").classed("hors-region", s => horsRegion(s.properties.region));
+
+  d3.select("#retour-france").attr("hidden", regionChoisie === null ? true : null);
+  zoomerSur(regionChoisie);
+}
+
+// le bouton « Revenir à la France », visible seulement quand on est zoomé
+d3.select("#retour-france").on("click", () => choisirRegion(null));
+
 // ---------- LE ZOOM SUR UNE RÉGION ----------
 function zoomerSur(nomRegion) {
   let k = 1, tx = 0, ty = 0;   // sans région : pas de zoom
@@ -397,4 +483,7 @@ function zoomerSur(nomRegion) {
 
   groupeCarte.selectAll(".cable").transition().duration(duree)
     .attr("transform", d => `translate(${projection([d.longitude, d.latitude])}) scale(${1 / k})`);
+
+  groupeCarte.selectAll(".ville").transition().duration(duree)
+    .attr("transform", d => `translate(${projection([d.lon, d.lat])}) scale(${1 / k})`);
 }

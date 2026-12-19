@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alors, le réseau suit-il ? · L'IA a besoin de courant</title>
+  <!-- même police que les autres pages -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/conclusion.css?v=2">
+</head>
+<body>
+
+  <!-- la barre du haut : retour à l'accueil et position dans le parcours -->
+  <nav class="barre" aria-label="Parcours">
+    <a href="index.html" class="retour">← L'IA a besoin de courant</a>
+    <ol class="fil">
+      <li><a href="maquette-a.html">La France</a></li>
+      <li><a href="maquette-b.html">Les régions</a></li>
+      <li><a href="maquette-c.html">Le port de Marseille</a></li>
+      <li class="ici" aria-current="page">Conclusion</li>
+    </ol>
+  </nav>
+
+  <header class="ouverture">
+    <p class="sur-titre">Conclusion</p>
+    <h1>Alors, le réseau <span class="insecable">suit-il&nbsp;?</span></h1>
+    <p class="chapeau">
+      <strong>Pas partout.</strong> Au nord de Marseille, il est déjà plein. Dans les Hauts-de-France, la demande
+      d'électricité pourrait doubler si tous les projets se font. Pour la France entière, personne ne peut encore le dire.
+    </p>
+  </header>
+
+  <main>
+    <!-- une réponse par échelle ; les chiffres sont calculés depuis les CSV (voir js/conclusion.js) -->
+    <section class="reponses">
+      <article class="reponse">
+        <div>
+          <p class="grand" id="chiffre-france">…</p>
+          <p class="legende" id="legende-france"></p>
+        </div>
+        <div>
+          <p class="lieu">La France</p>
+          <h2>En 2035&nbsp;: on ne sait pas</h2>
+          <p id="texte-france"></p>
+          <a href="maquette-a.html">Revoir les estimations</a>
+        </div>
+      </article>
+
+      <article class="reponse">
+        <div>
+          <p class="grand" id="chiffre-region">…</p>
+          <p class="legende" id="legende-region"></p>
+        </div>
+        <div>
+          <p class="lieu">Les régions · les Hauts-de-France</p>
+          <h2>Demain&nbsp;: un risque</h2>
+          <p id="texte-region"></p>
+          <a href="maquette-b.html">Revoir la carte</a>
+        </div>
+      </article>
+
+      <article class="reponse">
+        <div>
+          <p class="grand" id="chiffre-port">…</p>
+          <p class="legende" id="legende-port"></p>
+        </div>
+        <div>
+          <p class="lieu">Le nord de Marseille</p>
+          <h2>Aujourd'hui&nbsp;: c'est déjà plein</h2>
+          <p id="texte-port"></p>
+          <a href="maquette-c.html">Revoir le port</a>
+        </div>
+      </article>
+    </section>
+
+    <p class="retenir"><strong>À retenir&nbsp;:</strong> Marseille montre le problème qui existe déjà, les Hauts-de-France montrent où il pourrait devenir le plus grand.</p>
+
+    <!-- pour notre public : les élus et les habitants -->
+    <section class="bloc">
+      <h2>Un projet près de chez vous&nbsp;? Trois questions à poser</h2>
+      <ol class="questions">
+        <li><strong>Quelle puissance, et reste-t-il de la place sur le réseau&nbsp;?</strong> La puissance n'est connue que pour <span id="projets-connus">une partie des projets</span>.</li>
+        <li><strong>Qui d'autre attend d'être raccordé au même endroit&nbsp;?</strong> Des quais, des bus, des logements ou des usines ont aussi besoin de cette électricité.</li>
+        <li><strong>Combien d'eau, et d'où vient-elle&nbsp;?</strong> Pour l'instant, nous n'avons trouvé que des estimations.</li>
+      </ol>
+    </section>
+
+    <section class="bloc">
+      <h2>Méthode et limites</h2>
+      <ul class="limites">
+        <li><strong>La carte des sites</strong> vient d'un collectif critique envers les data centers. Elle est détaillée, mais ce n'est pas un recensement officiel.</li>
+        <li><strong>Les estimations</strong> de consommation ne comptent pas toutes les mêmes bâtiments&nbsp;: on compare des ordres de grandeur.</li>
+        <li><strong>La puissance n'est pas la consommation.</strong> Un data center tourne rarement à plein régime&nbsp;: nos conversions donnent un maximum.</li>
+        <li><strong>L'eau et l'électricité des sites marseillais</strong> sont calculées à partir de la puissance, pas mesurées.</li>
+        <li><strong>Les réseaux internet terrestres</strong> ne sont pas sur la carte&nbsp;: on n'y voit que les arrivées de câbles sous-marins.</li>
+      </ul>
+    </section>
+
+    <a class="suite" href="index.html">
+      <span class="suite-lieu">Fin du parcours</span>
+      <span class="suite-titre">Revenir à l'accueil →</span>
+    </a>
+  </main>
+
+  <footer>
+    <p>Sources&nbsp;: RTE, ADEME et The Shift Project (scénarios 2035)&nbsp;; carte uMap du collectif «&nbsp;Le Nuage était sous nos pieds&nbsp;» (export du 17 décembre 2026)&nbsp;; RTE / ODRÉ (consommation régionale 2024)&nbsp;; CRE, délibération du 17 décembre 2025, via L'Essentiel de l'éco (demandes au nord de Marseille)&nbsp;; Data Center Bombs (puissance de MRS5). Le détail est donné sur chaque page.</p>
+    <p>Projet de Leticia Ghilas, Hanane Djouadi et Aldjia Yennek, Master 2, Université Claude Bernard Lyon 1.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="js/conclusion.js?v=2"></script>
+</body>
+</html>

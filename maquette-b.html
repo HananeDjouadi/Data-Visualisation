@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/maquette-b.css?v=6">
+  <link rel="stylesheet" href="css/maquette-b.css?v=9">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
       <li><a href="maquette-a.html">La France</a></li>
       <li class="ici" aria-current="page">Les régions</li>
       <li><a href="maquette-c.html">Le port de Marseille</a></li>
+      <li><a href="conclusion.html">Conclusion</a></li>
     </ol>
   </nav>
 
@@ -39,20 +40,27 @@
       <section class="panneau">
         <p class="numero">1</p>
         <h2>La carte des sites</h2>
-        <p class="aide">Survolez un site pour voir son nom, son statut et sa puissance quand elle est connue. Les cercles ambre sont les arrivées de câbles sous-marins&nbsp;: plus le cercle est grand, plus il y a de câbles. Cliquez dessus pour voir les pays reliés.</p>
+        <p class="aide">Cliquez sur une région pour zoomer, survolez un site pour voir son détail. Les cercles ambre sont les arrivées de câbles sous-marins&nbsp;: plus le cercle est grand, plus il y a de câbles. Cliquez dessus pour voir les pays reliés.</p>
         <div id="filtres" class="filtres" role="group" aria-label="Afficher ou masquer une couche de la carte"></div>
         <div id="carte"></div>
+        <button id="retour-france" type="button" hidden>← Revenir à la France</button>
       </section>
 
       <section class="panneau">
         <p class="numero">2</p>
-        <h2>Nombre de sites par région</h2>
-        <p class="aide">Cliquez sur une région pour zoomer sur la carte, cliquez à nouveau dessus pour revenir à la France.</p>
+        <!-- le titre dit le résultat : il est calculé dans le JS et change avec la mesure choisie -->
+        <h2 id="titre-barres">Les sites par région</h2>
+        <p class="aide">Cliquez sur une barre pour zoomer sur la région.</p>
+        <div id="choix-mesure" class="filtres" role="group" aria-label="Choisir ce que montrent les barres">
+          <button type="button" data-mesure="sites" aria-pressed="true">Nombre de sites</button>
+          <button type="button" data-mesure="puissance" aria-pressed="false">Puissance des projets (MW)</button>
+        </div>
         <p class="aide">
-          <span class="legende"><i class="carre-existant"></i>existants</span>
+          <span class="legende" id="legende-existants"><i class="carre-existant"></i>existants</span>
           <span class="legende"><i class="carre-projet"></i>projets</span>
         </p>
         <div id="barres"></div>
+        <p id="note-barres" class="note" hidden></p>
       </section>
     </div>
 
@@ -78,6 +86,6 @@
   <div id="infobulle" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="js/maquette-b.js?v=6"></script>
+  <script src="js/maquette-b.js?v=8"></script>
 </body>
 </html>

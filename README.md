@@ -17,6 +17,7 @@ Le site suit cette question en trois temps, du plus large au plus proche :
 | [Maquette A](maquette-a.html) | La France | Les estimations de consommation des data centers selon les sources (de 2,7 à 12 TWh par an) et les scénarios jusqu'en 2035, avec l'écart entre les sources |
 | [Maquette B](maquette-b.html) | Les régions | La carte des data centers existants, des projets et des oppositions locales, avec des filtres, des compteurs, des barres par région et un zoom au clic |
 | Maquette C *(en préparation)* | Le port de Marseille | La puissance des data centers face à la capacité électrique du port et aux besoins des paquebots, et leur consommation d'eau estimée |
+| [Conclusion](conclusion.html) | Les trois échelles | La réponse à la question du titre, trois questions à poser devant un projet, et les limites de nos données |
 
 ## Lancer le site en local
 
