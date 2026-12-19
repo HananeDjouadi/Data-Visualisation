@@ -15,7 +15,7 @@ Le site suit cette question en trois temps, du plus large au plus proche, puis y
 | Page | Échelle | Ce qu'elle montre |
 |---|---|---|
 | [Accueil](index.html) | | La question et une carte animée où les sites apparaissent : en service, en projet, oppositions locales |
-| [Maquette A](maquette-a.html) | La France | Les estimations de consommation en 2024 selon les sources (de 2,7 à 9,9 TWh par an), les scénarios jusqu'en 2035, et les raisons de l'écart entre les sources |
+| [Maquette A](maquette-a.html) | La France | Les estimations de consommation en 2024 selon les sources (de 2,7 à 9,9 TWh par an, soit 0,6 % à 2,2 % de l'électricité consommée en France), les scénarios jusqu'en 2035 comparés à la consommation de régions entières, et les raisons de l'écart entre les sources |
 | [Maquette B](maquette-b.html) | Les régions | La carte des data centers existants, des projets, des oppositions locales et des câbles sous-marins, et le classement des régions |
 | [Maquette C](maquette-c.html) | Le port de Marseille | La puissance des data centers face à la capacité électrique du port, aux paquebots et aux bus électriques, et leur consommation d'eau estimée |
 | [Conclusion](conclusion.html) | Les trois échelles | La réponse à la question du titre, trois questions à poser devant un projet, et les limites de nos données |
@@ -25,6 +25,7 @@ Le site suit cette question en trois temps, du plus large au plus proche, puis y
 Nous avons pris en compte le document de peer review du groupe 11 :
 
 - **Réalisé :** sur la carte de la maquette B, les projets contestés sont maintenant entourés en rouge, et l'infobulle indique les oppositions qui les visent.
+- **Réalisé :** dans la maquette A, chaque valeur en TWh est aussi donnée en pourcentage de la consommation électrique de la France en 2024 (442,3 TWh selon RTE, 13 régions, Corse comprise).
 - **Étudié, mais pas réalisé faute de données :** une frise des data centers par région, la part de l'IA en 2035, et l'eau et la sécheresse par région. Les raisons sont détaillées dans les [pistes d'amélioration](#pistes-damélioration).
 
 ## Ce qu'on peut faire sur chaque page
@@ -38,7 +39,8 @@ Nous avons pris en compte le document de peer review du groupe 11 :
 
 - **Cliquer sur une source** à gauche pour mettre en avant ses scénarios à droite ; un deuxième clic réaffiche tout.
 - **Afficher ou masquer** les scénarios de RTE, de l'ADEME et du Shift Project : l'écart en 2035 est recalculé.
-- **Survoler un point** pour voir la valeur, le périmètre ou le scénario, et la référence dans le document.
+- **Survoler un point** pour voir la valeur, sa part dans la consommation électrique française, le périmètre ou le scénario, et la référence dans le document.
+- **Comparer les scénarios 2035 à des régions :** deux lignes de repère donnent la consommation totale de la Bretagne (21,7 TWh) et de l'Île-de-France (64,7 TWh) en 2024.
 
 ### Maquette B : les régions
 
@@ -98,7 +100,7 @@ dataviz/
 | Source | Utilisée pour |
 |---|---|
 | Carte du collectif « Le Nuage était sous nos pieds » (uMap, export du 17/12/2026) | Les sites : data centers existants, projets, oppositions (accueil et maquette B) |
-| RTE / ODRÉ | Consommation électrique par région en 2024 (maquette A et conclusion) |
+| RTE / ODRÉ | Consommation électrique par région et pour toute la France en 2024 (maquette A et conclusion) |
 | Arcep, SDES, RTE, ADEME, The Shift Project | Estimations 2024 et scénarios 2030-2035 (maquette A) |
 | Data Center Bombs (Data for Good, Hubblo, Investigate Europe) | Puissance, électricité et eau estimées des sites marseillais (maquette C) ; données CC BY-NC 4.0 |
 | TeleGeography, Submarine Cable Map (consultée le 19/12/2026) | Les câbles sous-marins et les pays qu'ils relient (maquette B) |
@@ -112,6 +114,7 @@ dataviz/
 | `regions.geojson` | Les contours des 13 régions de France métropolitaine |
 | `sites_par_region.csv` | Le nombre de sites par région et par statut, et la puissance connue des projets |
 | `regions_rte.csv` | Le fichier précédent, avec la consommation électrique de chaque région en 2024 |
+| `france_rte.csv` | La consommation électrique de la France métropolitaine en 2024 (somme des 13 régions RTE) |
 | `estimations_2024.csv` | L'estimation 2024 de chaque source, avec sa fourchette et son périmètre |
 | `consommation_historique.csv` | La consommation mesurée des années passées |
 | `scenarios.csv` | Les scénarios publiés pour 2030 et 2035 |
